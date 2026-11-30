@@ -3,6 +3,8 @@ import { createContext, useContext } from 'react';
 import { initialProducts, type Product } from './products';
 import type { Category } from './catalog';
 import { DEFAULT_EDITORIAL, type Editorial } from './editorial';
+import { DEFAULT_RAILS, railProducts, type RailKey, type RailSettings } from './rails';
+import { useMemo } from 'react';
 
 /** The catalogue loaded on the server (Supabase) and handed to every client component. */
 export const CatalogContext = createContext<Product[]>(initialProducts);
@@ -33,4 +35,12 @@ export function stockFor(p: Product, size: string, color: string): number | null
 export const EditorialContext = createContext<Editorial>(DEFAULT_EDITORIAL);
 export function useEditorial(): Editorial {
   return useContext(EditorialContext);
+}
+
+/** Which pieces hang on each rail (admin → מסילות). */
+export const RailsContext = createContext<RailSettings>(DEFAULT_RAILS);
+export function useRailProducts(rail: RailKey): Product[] {
+  const all = useProducts();
+  const settings = useContext(RailsContext);
+  return useMemo(() => railProducts(all, settings[rail]), [all, settings, rail]);
 }

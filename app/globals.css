@@ -92,7 +92,7 @@ img { display: block; max-width: 100%; }
 .g3d-back { transform: rotateY(180deg); }
 .g3d-flat { backface-visibility: visible; -webkit-backface-visibility: visible; filter: drop-shadow(0 22px 18px rgba(40,30,60,.14)); }
 /* hover: a soft lavender-to-mint glow blooms behind the piece (the piece itself grows a touch via framer) */
-.g3d-glow-wrap { position: absolute; inset: 0; pointer-events: none; }
+.g3d-glow-wrap { position: absolute; inset: 0; pointer-events: none; transform: translateZ(-8px); } /* behind the garment, never on the same plane */
 .g3d-glow { position: absolute; inset: 0 -10% -4%; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.94);
   background: radial-gradient(closest-side, rgba(190,165,235,.42), rgba(190,225,205,.26) 55%, rgba(255,255,255,0) 100%);
   transition: opacity .3s ease-out, transform .3s ease-out; }

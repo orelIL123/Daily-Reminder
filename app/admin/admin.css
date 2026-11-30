@@ -407,3 +407,22 @@
 .adm-a11y p { margin: 0; white-space: pre-line; line-height: 1.6; }
 .adm-a11y > small { color: var(--a-sub); }
 .adm-a11y input { height: 34px; padding: 0 10px; border: 1px solid var(--a-line); border-radius: 8px; font: inherit; font-size: 13px; }
+
+/* ---------- rails ---------- */
+.adm-rails { display: grid; gap: 18px; }
+.adm-rail { padding: 18px; border: 1px solid var(--a-line); border-radius: 16px; background: #fff; }
+.adm-rail > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.adm-rail-count { padding: 4px 12px; border-radius: 999px; background: var(--a-soft); font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.adm-rail-count.is-full { background: #16161a; color: #fff; }
+.adm-rail-order { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.adm-rail-order li { display: grid; grid-template-columns: 26px 40px 1fr auto auto auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #faf9fc; }
+.adm-rail-order img { width: 40px; height: 48px; object-fit: contain; }
+.adm-rail-order .adm-icon { width: 28px; height: 28px; }
+.adm-rail-order .adm-icon:disabled { opacity: .3; }
+.adm-rail-n { color: var(--a-sub); font-size: 12.5px; text-align: center; }
+.adm-rail-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.adm-rail-pick button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 6px; border: 1.5px solid var(--a-line); border-radius: 12px; background: #fff; font-size: 12px; }
+.adm-rail-pick button img { width: 70px; height: 84px; object-fit: contain; }
+.adm-rail-pick button.is-on { border-color: var(--a-ink); background: #faf9fc; }
+.adm-rail-pick button:disabled { opacity: .4; cursor: not-allowed; }
+.adm-rail-pick i { position: absolute; top: 6px; inset-inline-start: 6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--a-ink); color: #fff; }

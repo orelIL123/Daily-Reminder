@@ -4,6 +4,7 @@ import type { Product } from '@/lib/products';
 import { isSoldOut } from '@/lib/useProducts';
 import { useI18n } from '@/lib/i18n/client';
 import { productPath } from '@/lib/seo';
+import { sized } from '@/lib/img';
 
 /**
  * A product in a grid. A real link to the product page (so it can be indexed and shared);
@@ -21,8 +22,8 @@ export default function ProductCard({ product: p, onOpen }: { product: Product; 
       <div className="card-img">
         {soldOut && <span className="soldout-tag">{t.product.soldOut}</span>}
         {p.preorder && <span className="soon-tag">{t.product.comingSoon}</span>}
-        <img src={p.frontImage} alt={name(p)} loading="lazy" />
-        {(p.backImage || p.sideImage) && <img className="card-img-alt" src={p.backImage || p.sideImage} alt="" loading="lazy" />}
+        <img src={sized(p.frontImage)} alt={name(p)} loading="lazy" decoding="async" />
+        {(p.backImage || p.sideImage) && <img className="card-img-alt" src={sized(p.backImage || p.sideImage)} alt="" loading="lazy" decoding="async" />}
       </div>
       <div className="card-meta">
         <strong>{name(p)}</strong>

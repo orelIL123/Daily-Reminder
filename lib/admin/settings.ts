@@ -1,13 +1,13 @@
 'use client';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
-export async function loadSetting(key: 'theme' | 'seo' | 'editorial'): Promise<unknown> {
+export async function loadSetting(key: 'theme' | 'seo' | 'editorial' | 'rails'): Promise<unknown> {
   const { data, error } = await supabaseBrowser().from('store_settings').select('value').eq('key', key).maybeSingle();
   if (error) throw error;
   return data?.value ?? null;
 }
 
-export async function saveSetting(key: 'theme' | 'seo' | 'editorial', value: object) {
+export async function saveSetting(key: 'theme' | 'seo' | 'editorial' | 'rails', value: object) {
   const { error } = await supabaseBrowser().from('store_settings').upsert({ key, value });
   if (error) throw error;
   return publishNow();

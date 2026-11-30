@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import type { Product } from '@/lib/products';
 import { useI18n } from '@/lib/i18n/client';
 import { backImageOf, imageFor } from '@/lib/views';
+import { sized } from '@/lib/img';
 import { storeConfig } from '@/store.config';
 import type { FlightOrigin } from '@/lib/flight';
 
@@ -143,20 +144,20 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
                 <span className="fr-hang" style={{ width: dims.gw, height: gh, top: -HOOK_Y * gh }}>
                   <span className="fr-glow" aria-hidden="true" />
                   <motion.img
-                    src={side} alt="" draggable={false} className="fr-img"
+                    src={sized(side, 384)} alt="" draggable={false} decoding="async" className="fr-img"
                     initial={false}
                     animate={{ opacity: open ? 0 : 1, rotateY: open ? 70 : 0 }}
                     transition={{ type: 'spring', stiffness: 160, damping: 22 }}
                   />
                   <motion.img
-                    src={face} alt="" draggable={false} className="fr-img fr-img-face"
+                    src={sized(face)} alt="" draggable={false} decoding="async" className="fr-img fr-img-face"
                     initial={false}
                     animate={{ opacity: open && !back ? 1 : 0, rotateY: !open ? -70 : back ? 70 : 0, scale: open ? 1.04 : 0.96 }}
                     transition={{ type: 'spring', stiffness: 160, damping: 22 }}
                   />
                   {backSrc && (
                     <motion.img
-                      src={backSrc} alt="" draggable={false} className="fr-img fr-img-back"
+                      src={sized(backSrc)} alt="" draggable={false} decoding="async" className="fr-img fr-img-back"
                       initial={false}
                       animate={{ opacity: back ? 1 : 0, rotateY: back ? 0 : -70, scale: back ? 1.04 : 0.96 }}
                       transition={{ type: 'spring', stiffness: 160, damping: 22 }}

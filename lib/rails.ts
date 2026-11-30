@@ -1,0 +1,34 @@
+import type { Product } from './products';
+
+/*
+ * Which pieces hang on each rail. Each rail shows at most RAIL_MAX pieces so the home page stays fast
+ * however big the catalogue grows. "auto" = the first pieces in the catalogue order (admin → מוצרים);
+ * "custom" = the pieces the owner ticked in admin → מסילות. Everything is always in the grid below.
+ */
+export const RAIL_MAX = 22;
+export type RailKey = 'curved' | 'straight';
+export type RailChoice = { mode: 'auto' | 'custom'; ids: string[] };
+export type RailSettings = Record<RailKey, RailChoice>;
+
+export const DEFAULT_RAILS: RailSettings = { curved: { mode: 'auto', ids: [] }, straight: { mode: 'auto', ids: [] } };
+
+const choice = (v: unknown): RailChoice => {
+  const c = (v ?? {}) as Partial<RailChoice>;
+  const ids = Array.isArray(c.ids) ? c.ids.filter((x): x is string => typeof x === 'string').slice(0, RAIL_MAX) : [];
+  return { mode: c.mode === 'custom' ? 'custom' : 'auto', ids };
+};
+
+export function readRails(v: unknown): RailSettings {
+  const r = (v ?? {}) as Record<string, unknown>;
+  return { curved: choice(r.curved), straight: choice(r.straight) };
+}
+
+/** The pieces for one rail, in order, never more than RAIL_MAX. */
+export function railProducts(all: Product[], c: RailChoice): Product[] {
+  if (c.mode === 'custom' && c.ids.length) {
+    const byId = new Map(all.map(p => [p.id, p]));
+    const picked = c.ids.map(id => byId.get(id)).filter((p): p is Product => !!p);
+    if (picked.length) return picked.slice(0, RAIL_MAX);
+  }
+  return all.slice(0, RAIL_MAX);
+}

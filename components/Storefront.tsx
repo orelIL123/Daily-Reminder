@@ -10,7 +10,7 @@ import Editorial from './Editorial';
 import NotifyButton from './NotifyButton';
 import ProductCard from './ProductCard';
 import SiteFooter from './SiteFooter';
-import { useCategories, useProducts } from '@/lib/useProducts';
+import { useCategories, useProducts, useRailProducts } from '@/lib/useProducts';
 import { useFilter } from '@/lib/filter';
 import { useI18n } from '@/lib/i18n/client';
 import type { Product } from '@/lib/products';
@@ -24,6 +24,8 @@ const heroStyle = hero.background
 
 export default function Storefront() {
   const products = useProducts();
+  const curved = useRailProducts('curved');
+  const straight = useRailProducts(rail.layout === 'straight' ? 'curved' : 'straight');
   const categories = useCategories();
   const { category, showCategory } = useFilter();
   const [active, setActive] = useState(0);
@@ -34,7 +36,7 @@ export default function Storefront() {
   // open the product view; `from` = where the piece hung, so its picture can fly into the view
   const openWith = useCallback((p: Product, from?: FlightOrigin) => { setOrigin(reduce ? null : from ?? null); setOpen(p); }, [reduce]);
   const hiddenId = open && origin ? open.id : null;
-  const current = products[active] ?? products[0];
+  const current = curved[active] ?? curved[0];
   const { t, tr, name, price } = useI18n();
 
   const shown = useMemo(() => (category ? products.filter(p => p.categorySlug === category) : products), [products, category]);
@@ -46,9 +48,9 @@ export default function Storefront() {
         <h1 className="sr-only">{brand.name}</h1>
 
         {rail.layout !== 'straight' ? (
-          <Rail3D products={products} onActiveChange={setActive} onOpen={openWith} hiddenProductId={hiddenId} />
+          <Rail3D products={curved} onActiveChange={setActive} onOpen={openWith} hiddenProductId={hiddenId} />
         ) : (
-          <FlatRail products={products} onOpen={openWith} hiddenId={hiddenId} />
+          <FlatRail products={curved} onOpen={openWith} hiddenId={hiddenId} />
         )}
 
         <div className="hero-caption" aria-live="polite">
@@ -64,7 +66,7 @@ export default function Storefront() {
         </div>
       </section>
 
-      {rail.layout === 'both' && <RailShowcase products={products} onOpen={openWith} hiddenId={hiddenId} />}
+      {rail.layout === 'both' && <RailShowcase products={straight} onOpen={openWith} hiddenId={hiddenId} />}
 
       <Editorial />
 

@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useI18n } from '@/lib/i18n/client';
 import { backImageOf, imageFor } from '@/lib/views';
+import { sized } from '@/lib/img';
 import { storeConfig, railBands } from '@/store.config';
 import type { FlightOrigin } from '@/lib/flight';
 
@@ -382,7 +383,8 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
   const angle = useTransform(offset, o => ringDelta(slot - o, slots) * geo.step);
   const transform = useTransform(angle, a => `rotateY(${a}deg) translateZ(${geo.R}px)`);
   const opacity = useTransform(angle, fadeFor);
-  const visibility = useTransform(opacity, o => (o < 0.01 ? 'hidden' : 'visible'));
+  // pieces round the back of the ring are taken out of rendering entirely (cheaper than just hiding them)
+  const display = useTransform(opacity, o => (o < 0.01 ? 'none' : 'block'));
   // glow strength follows how centred the piece is, so it fades smoothly with the glide
   // instead of switching on/off (and freezing half-way) when the piece becomes active
   const glow = useTransform(angle, a => Math.max(0, 1 - Math.abs(a) / (geo.step * 0.6)));
@@ -398,7 +400,7 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
     <motion.div
       data-slot={slot}
       className={`g3d ${isActive ? 'is-active' : ''} ${out ? 'is-soldout' : ''}`}
-      style={{ transform, visibility, width: geo.gw, marginLeft: -geo.gw / 2, top: -HOOK_Y * gh }}
+      style={{ transform, display, width: geo.gw, marginLeft: -geo.gw / 2, top: -HOOK_Y * gh }}
     >
       <motion.div className={`g3d-swing ${away ? 'is-away' : ''}`} style={{ rotateZ: pieceSwing }}>
         <motion.button
@@ -418,12 +420,16 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
             <motion.img
               key={src}
               className="g3d-face g3d-flat"
-              src={src}
+              src={sized(src)}
               data-on={stage === i ? '1' : '0'}
+              decoding="async"
               alt={stage === i && isActive ? label : ''}
               draggable={false}
               initial={false}
-              animate={{ opacity: stage === i ? 1 : 0, rotateY: stage === i ? 0 : i > stage ? -65 : 65, scale: stage === i ? 1 : 0.94 }}
+              animate={stage === i
+                ? { opacity: 1, rotateY: 0, scale: 1, visibility: 'visible' }
+                // faces that are not showing are hidden once they have turned away, so they never cut through the visible one
+                : { opacity: 0, rotateY: i > stage ? -65 : 65, scale: 0.94, transitionEnd: { visibility: 'hidden' } }}
               transition={{ type: 'spring', stiffness: 110, damping: 17 }}
             />
           ))}

@@ -18,6 +18,14 @@ export default function SiteHeader() {
   const editorial = useEditorial();
   const { showCategory } = useFilter();
   const [menu, setMenu] = useState(false);
+  // phones: the menu button sits on the right, so the panel slides in from the right
+  const [fromRight, setFromRight] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 860px)');
+    const on = () => setFromRight(mq.matches);
+    on(); mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => {
     if (!menu) return;
@@ -52,7 +60,7 @@ export default function SiteHeader() {
         {menu && (
           <motion.div className="menu-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenu(false)}>
             <motion.aside className="menu-panel" role="dialog" aria-label={t.nav.menu} onClick={e => e.stopPropagation()}
-              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}>
+              initial={{ x: fromRight ? '100%' : '-100%' }} animate={{ x: 0 }} exit={{ x: fromRight ? '100%' : '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}>
               <header>
                 <span className="brand">{storeConfig.brand.name}<span>.</span></span>
                 <button aria-label={t.nav.closeMenu} onClick={() => setMenu(false)}><X size={20} /></button>

@@ -15,6 +15,10 @@ export type Editorial = {
   /** '' = the site's own fonts */
   titleFont: FontChoice;
   textFont: FontChoice;
+  /** The short line near the bottom of the home page. */
+  about: string;
+  /** A small credit under it, e.g. "Design by NK". Empty = hidden. */
+  credit: string;
 };
 
 export const DEFAULT_EDITORIAL: Editorial = {
@@ -24,6 +28,8 @@ export const DEFAULT_EDITORIAL: Editorial = {
   steps: storeConfig.editorial.steps,
   titleFont: '',
   textFont: '',
+  about: storeConfig.brand.footerNote.en,
+  credit: 'Design by NK',
 };
 
 /** Every font the section can use: the site's display fonts and body fonts. */
@@ -49,5 +55,7 @@ export function readEditorial(v: unknown): Editorial {
     steps: Array.isArray(e.steps) ? e.steps.filter((s): s is string => typeof s === 'string' && !!s.trim()).slice(0, 6).map(s => s.slice(0, 40)) : DEFAULT_EDITORIAL.steps,
     titleFont: font(e.titleFont),
     textFont: font(e.textFont),
+    about: str(e.about, 300, DEFAULT_EDITORIAL.about),
+    credit: str(e.credit, 80, DEFAULT_EDITORIAL.credit),
   };
 }

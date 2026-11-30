@@ -78,6 +78,12 @@ export default function Collection() {
             )}
           </div>
           <p className="adm-note">משאירים שדה ריק כדי להסתיר אותו. התמונות של הסקשן קבועות כרגע.</p>
+
+          <h3 className="adm-h3">השורה בתחתית עמוד הבית</h3>
+          <div className="adm-form">
+            <label className="span2">טקסט<textarea dir="ltr" rows={2} value={e.about} maxLength={300} onChange={x => set('about', x.target.value)} placeholder="Considered essentials, made to move with you. Designed in Tel Aviv." /></label>
+            <label className="span2">קרדיט קטן מתחת (ריק = מוסתר)<input dir="ltr" value={e.credit} maxLength={80} onChange={x => set('credit', x.target.value)} placeholder="Design by NK" /></label>
+          </div>
         </div>
 
         <div className="adm-preview adm-ed-preview" dir="ltr" aria-label="תצוגה מקדימה" style={theme ? (themeVars(theme) as React.CSSProperties) : undefined}>

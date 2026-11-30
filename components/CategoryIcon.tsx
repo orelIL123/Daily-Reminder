@@ -27,7 +27,7 @@ export const ICON_IDS = Object.keys(ICONS) as IconId[];
 
 const BY_SLUG: Record<string, IconId> = {
   tees: 'tee', 't-shirts': 'tee', 'oversized-tees': 'tee', tzitzit: 'tzitzit', 'layered-tees': 'layered', hoodies: 'hoodie',
-  outerwear: 'jacket', jackets: 'jacket', sweatshirts: 'sweatshirt', pants: 'pants', jeans: 'jeans', denim: 'jeans',
+  jackets: 'jacket', sweatshirts: 'sweatshirt', pants: 'pants', jeans: 'jeans', denim: 'jeans',
   hats: 'cap', caps: 'cap', kippot: 'kippah', shoes: 'sneaker', sneakers: 'sneaker', underwear: 'underwear', boxers: 'underwear',
   luggage: 'luggage', bags: 'luggage', suitcases: 'luggage',
 };

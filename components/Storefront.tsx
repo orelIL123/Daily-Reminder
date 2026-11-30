@@ -10,7 +10,7 @@ import Editorial from './Editorial';
 import NotifyButton from './NotifyButton';
 import ProductCard from './ProductCard';
 import SiteFooter from './SiteFooter';
-import { useCategories, useProducts, useRailProducts } from '@/lib/useProducts';
+import { useCategories, useEditorial, useProducts, useRailProducts } from '@/lib/useProducts';
 import { useFilter } from '@/lib/filter';
 import { useI18n } from '@/lib/i18n/client';
 import type { Product } from '@/lib/products';
@@ -37,7 +37,8 @@ export default function Storefront() {
   const openWith = useCallback((p: Product, from?: FlightOrigin) => { setOrigin(reduce ? null : from ?? null); setOpen(p); }, [reduce]);
   const hiddenId = open && origin ? open.id : null;
   const current = curved[active] ?? curved[0];
-  const { t, tr, name, price } = useI18n();
+  const { t, name, price } = useI18n();
+  const copy = useEditorial();
 
   const shown = useMemo(() => (category ? products.filter(p => p.categorySlug === category) : products), [products, category]);
   const activeCat = categories.find(c => c.slug === category);
@@ -93,9 +94,12 @@ export default function Storefront() {
         )}
       </section>
 
-      <section id="about" className="about">
-        <p>{tr(brand.footerNote)}</p>
-      </section>
+      {(copy.about || copy.credit) && (
+        <section id="about" className="about">
+          {copy.about && <p>{copy.about}</p>}
+          {copy.credit && <small className="about-credit">{copy.credit}</small>}
+        </section>
+      )}
 
       <SiteFooter />
 

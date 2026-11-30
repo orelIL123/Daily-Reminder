@@ -855,3 +855,15 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 .legal ul { margin: 0 0 12px; padding-inline-start: 22px; }
 .legal li { margin: 0 0 8px; font-size: 16px; line-height: 1.75; color: #34322f; }
 .legal-nav { margin-bottom: 70px; }
+
+/* ---------- phones: menu button on the right, bag on the left; the menu slides in from the right ---------- */
+@media (max-width: 860px) {
+  .site-header .header-start { order: 3; justify-content: flex-end; }
+  .site-header .brand { order: 2; }
+  .site-header .header-actions { order: 1; justify-content: flex-start; }
+  .menu-btn { margin-left: 0; margin-right: -8px; }
+  .menu-panel { left: auto; right: 0; box-shadow: -30px 0 60px -30px rgba(0,0,0,.3); }
+}
+
+/* small credit under the closing line */
+.about-credit { display: block; margin-top: 18px; font-size: 10.5px; letter-spacing: .32em; text-transform: uppercase; color: var(--sub); }

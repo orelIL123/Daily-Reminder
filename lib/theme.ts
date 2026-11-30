@@ -20,6 +20,22 @@ export const DISPLAY_FONTS = {
   'archivo': { name: 'Archivo', stack: sans('Archivo Variable'), italic: true, note: 'ספורטיבי ונקי' },
   'outfit': { name: 'Outfit', stack: sans('Outfit Variable'), italic: false, note: 'מינימלי ועגול' },
   'manrope': { name: 'Manrope', stack: sans('Manrope Variable'), italic: false, note: 'מודרני ומדויק' },
+  'cinzel': { name: 'Cinzel', stack: serif('Cinzel Variable'), italic: false, note: 'אותיות רומיות, יוקרתי' },
+  'italiana': { name: 'Italiana', stack: serif('Italiana'), italic: false, note: 'דק ואלגנטי' },
+  'marcellus': { name: 'Marcellus', stack: serif('Marcellus'), italic: false, note: 'קלאסי ושקט' },
+  'prata': { name: 'Prata', stack: serif('Prata'), italic: false, note: 'סריף מגזיני' },
+  'libre-baskerville': { name: 'Libre Baskerville', stack: serif('Libre Baskerville Variable'), italic: true, note: 'ספרותי ובוגר' },
+  'abril': { name: 'Abril Fatface', stack: serif('Abril Fatface'), italic: false, note: 'שער מגזין, עבה' },
+  'gloock': { name: 'Gloock', stack: serif('Gloock'), italic: false, note: 'סריף חד ודרמטי' },
+  'yeseva': { name: 'Yeseva One', stack: serif('Yeseva One'), italic: false, note: 'נשי ורך' },
+  'anton': { name: 'Anton', stack: sans('Anton'), italic: false, note: 'סטריט צפוף וגבוה' },
+  'oswald': { name: 'Oswald', stack: sans('Oswald Variable'), italic: false, note: 'צר וחזק' },
+  'archivo-black': { name: 'Archivo Black', stack: sans('Archivo Black'), italic: false, note: 'עבה ונוכח' },
+  'unbounded': { name: 'Unbounded', stack: sans('Unbounded Variable'), italic: false, note: 'רחב ועתידני' },
+  'big-shoulders': { name: 'Big Shoulders', stack: sans('Big Shoulders Display Variable'), italic: false, note: 'תעשייתי, שיקגו' },
+  'space-grotesk': { name: 'Space Grotesk', stack: sans('Space Grotesk Variable'), italic: false, note: 'טכנולוגי ואופנתי' },
+  'league-spartan': { name: 'League Spartan', stack: sans('League Spartan Variable'), italic: false, note: 'גאומטרי ועבה' },
+  'tenor': { name: 'Tenor Sans', stack: sans('Tenor Sans'), italic: false, note: 'בוטיק, עדין' },
 } satisfies Record<string, Font>;
 
 /** Everything else: menus, prices, buttons, text. */
@@ -30,6 +46,21 @@ export const BODY_FONTS = {
   'instrument-sans': { name: 'Instrument Sans', stack: sans('Instrument Sans Variable'), italic: true, note: 'צר ואופנתי' },
   'dm-sans': { name: 'DM Sans', stack: sans('DM Sans Variable'), italic: true, note: 'ידידותי' },
   'manrope': { name: 'Manrope', stack: sans('Manrope Variable'), italic: false, note: 'מודרני ומדויק' },
+  'poppins': { name: 'Poppins', stack: sans('Poppins'), italic: true, note: 'עגול ופופולרי' },
+  'lato': { name: 'Lato', stack: sans('Lato'), italic: true, note: 'חם וקלאסי' },
+  'raleway': { name: 'Raleway', stack: sans('Raleway Variable'), italic: true, note: 'אלגנטי ודק' },
+  'work-sans': { name: 'Work Sans', stack: sans('Work Sans Variable'), italic: true, note: 'עבודה, נקי' },
+  'karla': { name: 'Karla', stack: sans('Karla Variable'), italic: true, note: 'קומפקטי וחברי' },
+  'nunito-sans': { name: 'Nunito Sans', stack: sans('Nunito Sans Variable'), italic: true, note: 'רך וקריא' },
+  'open-sans': { name: 'Open Sans', stack: sans('Open Sans Variable'), italic: true, note: 'ניטרלי וקריא מאוד' },
+  'urbanist': { name: 'Urbanist', stack: sans('Urbanist Variable'), italic: true, note: 'אורבני מודרני' },
+  'plus-jakarta': { name: 'Plus Jakarta Sans', stack: sans('Plus Jakarta Sans Variable'), italic: true, note: 'סטארטאפ אופנתי' },
+  'figtree': { name: 'Figtree', stack: sans('Figtree Variable'), italic: true, note: 'בהיר וידידותי' },
+  'josefin-sans': { name: 'Josefin Sans', stack: sans('Josefin Sans Variable'), italic: true, note: 'וינטג׳ גאומטרי' },
+  'sora': { name: 'Sora', stack: sans('Sora Variable'), italic: false, note: 'טכנולוגי ורחב' },
+  'lexend': { name: 'Lexend', stack: sans('Lexend Variable'), italic: false, note: 'קריאות מקסימלית' },
+  'space-grotesk': { name: 'Space Grotesk', stack: sans('Space Grotesk Variable'), italic: false, note: 'טכנולוגי ואופנתי' },
+  'tenor': { name: 'Tenor Sans', stack: sans('Tenor Sans'), italic: false, note: 'בוטיק, עדין' },
 } satisfies Record<string, Font>;
 
 export type DisplayFontId = keyof typeof DISPLAY_FONTS;
@@ -48,6 +79,14 @@ export const FONT_PAIRS: { id: string; name: string; display: DisplayFontId; bod
   { id: 'urban', name: 'Urban', display: 'syne', body: 'inter' },
   { id: 'sport', name: 'Sport', display: 'archivo', body: 'inter' },
   { id: 'minimal', name: 'Minimal', display: 'outfit', body: 'inter' },
+  { id: 'roman', name: 'Roman', display: 'cinzel', body: 'raleway' },
+  { id: 'boutique', name: 'Boutique', display: 'italiana', body: 'tenor' },
+  { id: 'vogue', name: 'Vogue', display: 'abril', body: 'lato' },
+  { id: 'hype', name: 'Hype', display: 'anton', body: 'poppins' },
+  { id: 'tech', name: 'Tech', display: 'space-grotesk', body: 'space-grotesk' },
+  { id: 'wide', name: 'Wide', display: 'unbounded', body: 'figtree' },
+  { id: 'classic', name: 'Classic', display: 'libre-baskerville', body: 'karla' },
+  { id: 'industrial', name: 'Industrial', display: 'big-shoulders', body: 'work-sans' },
 ];
 
 export const DEFAULT_THEME: Theme = { display: 'bodoni-moda', body: 'jost' };

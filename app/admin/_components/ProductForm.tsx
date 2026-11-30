@@ -14,8 +14,8 @@ import { PRODUCT_STATUS_LABEL, VIEW_LABEL, type Category, type ProductRow, type 
 const SIZE_PRESETS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 const COLOR_SUGGESTIONS = ['White', 'Black', 'Navy', 'Cream', 'Gray', 'Stone', 'Forest'];
 const VIEWS: View[] = ['front', 'side', 'back'];
-/** Extra colours get a front and a back photo; anything missing falls back to the main photos. */
-const COLOR_VIEWS: View[] = ['front', 'back'];
+/** Extra colours get their own front, side and back photos; anything missing falls back to the main photos. */
+const COLOR_VIEWS: View[] = ['front', 'side', 'back'];
 type ColorWork = { blobs: Partial<Record<View, Blob>>; removed: Partial<Record<View, boolean>> };
 const key = (color: string, size: string) => `${color}__${size}`;
 const BUCKET = 'product-images';
@@ -306,7 +306,7 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
           <input value={newSize} onChange={e => setNewSize(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSize())} placeholder="מידה אחרת" dir="ltr" />
         </div>
         <h3>צבעים</h3>
-        <p className="adm-note">הצבע הראשון הוא הראשי — הוא משתמש בתמונות שלמעלה. לכל צבע נוסף אפשר להעלות תמונת חזית וגב משלו (לא חובה — בלי תמונה יוצגו התמונות הראשיות). לחיצה על העיגול בוחרת את גוון הכפתור באתר.</p>
+        <p className="adm-note">הצבע הראשון הוא הראשי — הוא משתמש בתמונות שלמעלה. לכל צבע נוסף אפשר להעלות תמונת חזית, צד וגב משלו (לא חובה — בלי תמונה יוצגו התמונות הראשיות). לחיצה על העיגול בוחרת את גוון הכפתור באתר.</p>
         <div className="adm-colors">
           {colors.map((c, i) => (
             <div key={c} className="adm-color">

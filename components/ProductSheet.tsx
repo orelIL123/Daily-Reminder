@@ -38,7 +38,7 @@ export default function ProductSheet({ product, origin, onClose }: { product: Pr
 
   useEffect(() => {
     if (!product) return;
-    setView(origin?.view ?? 'front');
+    setView('front'); // always opens on the front, whichever side the rail was showing
     setColor(product.colors[0] ?? '');
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

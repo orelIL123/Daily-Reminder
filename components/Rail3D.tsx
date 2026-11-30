@@ -148,8 +148,8 @@ export default function Rail3D({ products, onActiveChange, onOpen, hiddenProduct
     if (stage < faces.length - 1) { setStage(stage + 1); return; }   // turn to the next face first
     // open the blurred product view; the picture flies there from where it hangs, on the side it was showing
     const img = el.querySelector<HTMLImageElement>('img[data-on="1"]') ?? el.querySelector('img');
-    const showingBack = !!backImageOf(products[slot % P]) && stage === faces.length - 1;
-    onOpen(products[slot % P], img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src, view: showingBack ? 'back' : 'front' } : undefined);
+    // the product view always opens on the front, so the front photo is the one that flies there
+    onOpen(products[slot % P], img ? { rect: img.getBoundingClientRect(), src: sized(imageFor(products[slot % P], 'front')) } : undefined);
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {

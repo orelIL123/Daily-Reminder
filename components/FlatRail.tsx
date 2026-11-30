@@ -91,9 +91,9 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
     if (canHover && active !== p.id) setActive(p.id);
     // next tap (or the first click on desktop) turns it to its back
     if (backImageOf(p) && turned !== p.id) { setTurned(p.id); return; }
-    // then open it, flying the side that is showing
-    const img = el.querySelector<HTMLImageElement>(turned === p.id ? '.fr-img-back' : '.fr-img-face');
-    onOpen(p, img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src, view: turned === p.id ? 'back' : 'front' } : undefined);
+    // then open it — the product view always starts on the front, so the front photo flies there
+    const img = el.querySelector<HTMLImageElement>('.fr-img-face');
+    onOpen(p, img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src } : undefined);
   }
 
   // desktop: drag the rail sideways

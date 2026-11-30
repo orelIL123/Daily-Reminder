@@ -72,7 +72,11 @@ export default function Seo() {
           <h3>דומיין ונראות</h3>
           <div className="adm-form">
             <label className="span2">כתובת האתר (הדומיין)<input dir="ltr" value={s.siteUrl} onChange={e => set('siteUrl', e.target.value)} placeholder="https://www.yourbrand.co.il" /></label>
-            <label className="span2 adm-switch"><input type="checkbox" checked={s.indexable} onChange={e => set('indexable', e.target.checked)} /><span>הצגה בגוגל ובמנועי חיפוש</span></label>
+            <label className={`span2 adm-switch ${s.indexable ? 'is-on' : ''}`}>
+              <input type="checkbox" checked={s.indexable} onChange={e => set('indexable', e.target.checked)} />
+              <span className="adm-switch-ui" aria-hidden="true" />
+              <span><b>הצגה בגוגל ובמנועי חיפוש</b><small>{s.indexable ? 'דולק: גוגל יכול להציג את האתר בתוצאות החיפוש.' : 'כבוי: האתר מוסתר מתוצאות החיפוש.'} שינוי נכנס לתוקף אחרי "שמירה ופרסום".</small></span>
+            </label>
           </div>
         </section>
 

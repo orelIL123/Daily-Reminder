@@ -297,8 +297,6 @@
 .adm-preview-cta { width: 100%; margin-top: 8px; padding: 15px; border-radius: 999px; background: #141414; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .16em; }
 
 .adm-seo { display: grid; gap: 14px; max-width: 760px; }
-.adm-form label.adm-switch { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--a-ink); }
-.adm-form .adm-switch input { width: 20px; height: 20px; accent-color: var(--a-ink); }
 .adm-serp { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--a-line); border-radius: 12px; text-align: left; font-family: Arial, sans-serif; }
 .adm-serp small { display: block; color: #4d5156; font-size: 12px; overflow-wrap: anywhere; }
 .adm-serp b { display: block; margin: 4px 0 3px; color: #1a0dab; font-size: 18px; font-weight: 400; }

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { Product } from '@/lib/products';
 import { useI18n } from '@/lib/i18n/client';
-import { imageFor } from '@/lib/views';
+import { backImageOf, imageFor } from '@/lib/views';
 import { storeConfig } from '@/store.config';
 import type { FlightOrigin } from '@/lib/flight';
 
@@ -46,11 +46,14 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
   const { t, name, price } = useI18n();
   const [canHover, setCanHover] = useState(true);
   const [localActive, setLocalActive] = useState<string | null>(null);
+  // the piece that has been turned around to show its back (the step before opening it)
+  const [turned, setTurned] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, x: 0, left: 0, moved: false });
 
   const controlled = activeId !== undefined;
   const active = controlled ? activeId : localActive;
+  useEffect(() => { setTurned(t => (t === active ? t : null)); }, [active]);
   const setActive = (id: string | null) => { if (!controlled) setLocalActive(id); onActiveChange?.(id); };
 
   useEffect(() => {
@@ -82,10 +85,14 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
 
   function tap(p: Product, el: HTMLElement) {
     if (drag.current.moved) return;
-    if (canHover || active === p.id) {
-      const img = el.querySelector<HTMLImageElement>('.fr-img-face');
-      onOpen(p, img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src } : undefined);
-    } else setActive(p.id);
+    // touch: first tap turns the piece to its front
+    if (!canHover && active !== p.id) { setActive(p.id); setTurned(null); return; }
+    if (canHover && active !== p.id) setActive(p.id);
+    // next tap (or the first click on desktop) turns it to its back
+    if (backImageOf(p) && turned !== p.id) { setTurned(p.id); return; }
+    // then open it, flying the side that is showing
+    const img = el.querySelector<HTMLImageElement>(turned === p.id ? '.fr-img-back' : '.fr-img-face');
+    onOpen(p, img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src, view: turned === p.id ? 'back' : 'front' } : undefined);
   }
 
   // desktop: drag the rail sideways
@@ -114,8 +121,10 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
           <div className="flatrail-bar" aria-hidden="true"><i /><i /></div>
           {products.map(p => {
             const open = active === p.id;
+            const back = open && turned === p.id;
             const side = imageFor(p, storeConfig.rail.straightRestView);
             const face = imageFor(p, storeConfig.rail.straightHoverView);
+            const backSrc = backImageOf(p);
             return (
               <motion.button
                 key={p.id}
@@ -142,9 +151,17 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
                   <motion.img
                     src={face} alt="" draggable={false} className="fr-img fr-img-face"
                     initial={false}
-                    animate={{ opacity: open ? 1 : 0, rotateY: open ? 0 : -70, scale: open ? 1.04 : 0.96 }}
+                    animate={{ opacity: open && !back ? 1 : 0, rotateY: !open ? -70 : back ? 70 : 0, scale: open ? 1.04 : 0.96 }}
                     transition={{ type: 'spring', stiffness: 160, damping: 22 }}
                   />
+                  {backSrc && (
+                    <motion.img
+                      src={backSrc} alt="" draggable={false} className="fr-img fr-img-back"
+                      initial={false}
+                      animate={{ opacity: back ? 1 : 0, rotateY: back ? 0 : -70, scale: back ? 1.04 : 0.96 }}
+                      transition={{ type: 'spring', stiffness: 160, damping: 22 }}
+                    />
+                  )}
                   {isSoldOut(p) && <span className="soldout-tag" aria-hidden="true">{t.product.soldOut}</span>}
                   {p.preorder && <span className="soon-tag" aria-hidden="true">{t.product.comingSoon}</span>}
                 </span>

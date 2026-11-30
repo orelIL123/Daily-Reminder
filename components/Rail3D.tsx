@@ -9,7 +9,7 @@ import {
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useI18n } from '@/lib/i18n/client';
-import { imageFor } from '@/lib/views';
+import { backImageOf, imageFor } from '@/lib/views';
 import { storeConfig, railBands } from '@/store.config';
 import type { FlightOrigin } from '@/lib/flight';
 
@@ -88,7 +88,8 @@ export default function Rail3D({ products, onActiveChange, onOpen, hiddenProduct
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const target = useRef(0);
   const [activeSlot, setActiveSlot] = useState(0);
-  const [stage, setStage] = useState(0); // phone only: 0 = side view, 1 = turned to the front
+  // taps on the centred piece step through its faces (phone: side → front → back; desktop: front → back), then open it
+  const [stage, setStage] = useState(0);
 
   const settleTo = useCallback((slotTarget: number, velocityHint?: number) => {
     anim.current?.stop();
@@ -142,11 +143,12 @@ export default function Rail3D({ products, onActiveChange, onOpen, hiddenProduct
     // the rail may have been caught mid-glide: settle it dead-centre first
     const o = offset.get();
     if (Math.abs(o - Math.round(o)) > 0.02) settleTo(Math.round(o));
-    if (geo.phone && stage === 0) { setStage(1); return; }          // phone: side view → front
-    // open the blurred product view; the picture flies there from where it hangs
-    const imgs = el.querySelectorAll('img');
-    const img = imgs[imgs.length - 1];
-    onOpen(products[slot % P], img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src } : undefined);
+    const faces = facesFor(products[slot % P], geo.phone);
+    if (stage < faces.length - 1) { setStage(stage + 1); return; }   // turn to the next face first
+    // open the blurred product view; the picture flies there from where it hangs, on the side it was showing
+    const img = el.querySelector<HTMLImageElement>('img[data-on="1"]') ?? el.querySelector('img');
+    const showingBack = !!backImageOf(products[slot % P]) && stage === faces.length - 1;
+    onOpen(products[slot % P], img ? { rect: img.getBoundingClientRect(), src: img.currentSrc || img.src, view: showingBack ? 'back' : 'front' } : undefined);
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
@@ -355,6 +357,17 @@ function RailBar({ points, finish }: { points: BarPoint[]; finish: Parameters<ty
   );
 }
 
+/** What a piece shows as the centred piece is tapped: phone side → front → back, desktop rest view → back. */
+function facesFor(product: Product, phone: boolean): string[] {
+  const front = imageFor(product, 'front');
+  const back = backImageOf(product);
+  const out = phone
+    ? [imageFor(product, 'side'), front]
+    : [imageFor(product, storeConfig.rail.curvedRestView)];
+  if (back) out.push(back);
+  return out.filter((src, i) => out.indexOf(src) === i);
+}
+
 type GarmentProps = {
   slot: number; slots: number; product: Product; geo: Geo; gh: number;
   offset: MotionValue<number>; swing: MotionValue<number>;
@@ -376,13 +389,7 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
   // each piece swings a little differently, so the rail feels physical
   const k = 0.8 + ((slot * 37) % 10) / 22;
   const pieceSwing = useTransform(swing, s => s * k);
-  // phone: side view first, turns to the front when the centred piece is tapped
-  const faces = useMemo(() => {
-    const front = imageFor(product, 'front');
-    if (!geo.phone) return [imageFor(product, storeConfig.rail.curvedRestView)];
-    const side = imageFor(product, 'side');
-    return side === front ? [front] : [side, front];
-  }, [product, geo.phone]);
+  const faces = useMemo(() => facesFor(product, geo.phone), [product, geo.phone]);
   const { t, name, price } = useI18n();
   const label = name(product);
   const out = isSoldOut(product);
@@ -412,7 +419,8 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
               key={src}
               className="g3d-face g3d-flat"
               src={src}
-              alt={i === faces.length - 1 && isActive ? label : ''}
+              data-on={stage === i ? '1' : '0'}
+              alt={stage === i && isActive ? label : ''}
               draggable={false}
               initial={false}
               animate={{ opacity: stage === i ? 1 : 0, rotateY: stage === i ? 0 : i > stage ? -65 : 65, scale: stage === i ? 1 : 0.94 }}

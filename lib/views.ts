@@ -14,6 +14,11 @@ const ORDER: Record<GarmentView, GarmentView[]> = {
   back: ['back', 'side', 'front'],
 };
 
+/** Back photo, or null when the product has none (so the rails skip the "turn to the back" step). */
+export function backImageOf(p: Product): string | null {
+  return p.backImage && p.backImage !== p.frontImage ? p.backImage : null;
+}
+
 /** Images a shopper steps through by tapping, starting from the rest view. Duplicates removed. */
 export function viewSequence(p: Product, rest: GarmentView): string[] {
   const out: string[] = [];

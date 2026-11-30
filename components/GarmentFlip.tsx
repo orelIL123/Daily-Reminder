@@ -40,12 +40,11 @@ export default function GarmentFlip({ product, view, setView, color, hideFront, 
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
       </AnimatePresence>
 
-      <motion.div className="flip" initial={false} animate={{ rotateY: turned ? 180 : 0 }}
+      <motion.div className="flip" style={{ visibility: hideFront ? 'hidden' : 'visible' }} initial={false} animate={{ rotateY: turned ? 180 : 0 }}
         transition={{ type: 'spring', stiffness: 90, damping: 15, mass: 0.9 }}>
         <div className="flip-face">
           <AnimatePresence initial={false}>
             <motion.img key={front} className="focus-img" src={front} alt={t.product.frontAlt(name(product))} draggable={false}
-              style={{ visibility: hideFront ? 'hidden' : 'visible' }}
               initial={{ opacity: 0, scale: 0.97, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} />
           </AnimatePresence>

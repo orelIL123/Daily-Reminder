@@ -38,12 +38,13 @@ export default function ProductSheet({ product, origin, onClose }: { product: Pr
 
   useEffect(() => {
     if (!product) return;
-    setView('front');
+    setView(origin?.view ?? 'front');
     setColor(product.colors[0] ?? '');
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product, onClose]);
 
   const productId = product?.id;

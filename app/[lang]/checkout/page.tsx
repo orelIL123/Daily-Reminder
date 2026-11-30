@@ -140,8 +140,12 @@ export default function CheckoutPage() {
             )}
           </div>
           <label className="check">
-            <input type="checkbox" name="newsletter" defaultChecked />
+            <input type="checkbox" name="newsletter" />
             <span>{c.newsletter}</span>
+          </label>
+          <label className="check">
+            <input type="checkbox" name="agree" required />
+            <span>{c.agreeBefore}<a href="/legal/terms" target="_blank">{c.terms}</a>, <a href="/legal/returns" target="_blank">{c.returns}</a>{c.and}<a href="/legal/privacy" target="_blank">{c.privacy}</a>.</span>
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn-primary btn-block" disabled={busy || rows.length === 0}>

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { LEGAL } from '@/lib/legal';
+import { LEGAL, LEGAL_ORDER } from '@/lib/legal';
+import AccessibilityForm from '@/components/legal/AccessibilityForm';
+import CookieSettingsLink from '@/components/legal/CookieSettingsLink';
 import { storeConfig } from '@/store.config';
 
 export function generateStaticParams() {
@@ -22,19 +24,22 @@ export default async function LegalPage({ params }: { params: Promise<{ page: st
         <Link href="/" className="brand" dir="ltr">{storeConfig.brand.name}<span>.</span></Link>
         <Link href="/" className="legal-back" dir="ltr">Back to the store →</Link>
       </header>
-      <article>
+      <main id="main"><article>
         <h1>{doc.title}</h1>
         <p className="legal-updated">עודכן: {doc.updated}</p>
-        {doc.draft && <p className="legal-draft">הנוסח המלא של עמוד זה בהכנה ויעודכן בקרוב.</p>}
+        {doc.intro && <p className="legal-intro">{doc.intro}</p>}
         {doc.sections.map((s, i) => (
           <section key={i}>
             {s.h && <h2>{s.h}</h2>}
-            {s.p.map((p, j) => <p key={j}>{p}</p>)}
+            {s.p?.map((p, j) => <p key={j}>{p}</p>)}
+            {s.list && <ul>{s.list.map((li, j) => <li key={j}>{li}</li>)}</ul>}
           </section>
         ))}
-      </article>
-      <nav className="legal-nav">
-        {Object.entries(LEGAL).map(([k, d]) => <Link key={k} href={`/legal/${k}`} aria-current={k === page ? 'page' : undefined}>{d.title}</Link>)}
+        {page === 'cookies' && <CookieSettingsLink />}
+        {doc.form === 'accessibility' && <AccessibilityForm lang="he" />}
+      </article></main>
+      <nav className="legal-nav" aria-label="עמודי מידע">
+        {LEGAL_ORDER.map(k => <Link key={k} href={`/legal/${k}`} aria-current={k === page ? 'page' : undefined}>{LEGAL[k].title}</Link>)}
       </nav>
     </div>
   );

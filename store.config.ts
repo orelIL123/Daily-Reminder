@@ -27,6 +27,36 @@ export const storeConfig = {
     whatsapp: 'https://wa.me/972585664040',
   },
 
+  /** "Built by" line at the bottom of the footer; opens WhatsApp with a ready message. null = hidden. */
+  credit: {
+    label: 'Built by',
+    name: 'OaStudios',
+    whatsappNumber: '972523985505',
+    message: 'היי, הגעתי דרך האתר של Daily Reminder ואשמח לשמוע על בניית אתר',
+  } as { label: string; name: string; whatsappNumber: string; message: string } | null,
+
+  /**
+   * Business details for the legal pages (terms, privacy, accessibility). Fill these in —
+   * Israeli consumer law requires the seller's name, ID number and address on the site.
+   * Empty values are simply left out of the pages.
+   */
+  legal: {
+    /** Registered business name, e.g. "ניסן קדוש — Daily Reminder" or the company name. */
+    businessName: '' as string,
+    /** עוסק מורשה / ח.פ. number. */
+    businessId: '' as string,
+    /** Address for mail and returns. */
+    address: '' as string,
+    /** Accessibility coordinator (name shown in the accessibility statement). */
+    accessibilityCoordinator: '' as string,
+    /** Delivery time promised in the terms, in business days. */
+    deliveryDays: 7,
+    /** The shop is online only (no walk-in store). */
+    onlineOnly: true,
+    /** When the pages were last reviewed. */
+    updated: 'נובמבר 2026',
+  },
+
   hero: {
     /** Background behind the rail: null = soft white studio (white with a gentle floor shadow). */
     background: null as { desktop: string; mobile: string } | null,

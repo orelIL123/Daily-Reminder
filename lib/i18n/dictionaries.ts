@@ -23,7 +23,7 @@ const en = {
   cta: { shopPiece: 'Shop this piece', shopCollection: 'Shop the collection' },
   collection: { title: 'The collection', more: 'You may also like', pieces: (n: number) => `${n} piece${n === 1 ? '' : 's'}`, colors: (n: number) => `${n} color${n === 1 ? '' : 's'}`, all: 'All', filter: 'Filter by category', comingSoon: 'New pieces are on their way. Turn on notifications to hear first.' },
   editorial: { label: 'Behind the collection' },
-  footer: { shipping: 'Shipping', returns: 'Returns', terms: 'Terms', accessibility: 'Accessibility', contact: 'Contact', privacy: 'Privacy', followUs: 'Get in touch' },
+  footer: { shipping: 'Shipping', returns: 'Returns', terms: 'Terms', accessibility: 'Accessibility', contact: 'Contact', privacy: 'Privacy', cookies: 'Cookies', cookieSettings: 'Cookie settings', followUs: 'Get in touch' },
   app: {
     install: 'Add to home screen', installTitle: 'Daily Reminder on your home screen',
     installText: 'One tap to the store, plus first word on new drops.',
@@ -67,6 +67,7 @@ const en = {
     submit: 'Reserve my piece', sending: 'Sending…',
     invalid: 'Please add your name and a valid phone number.', pickSize: 'Please choose a size.',
     failed: 'Could not send right now. Please try again.',
+    privacyNote: 'We use your name and phone only to contact you about this piece, and delete them within 12 months.', privacyLink: 'Privacy policy',
     doneTitle: 'You’re on the list.', doneText: (n: string) => `We’ll call you as soon as ${n} lands.`,
   },
   cart: {
@@ -78,7 +79,8 @@ const en = {
     secure: 'Secure checkout', continue: 'Continue shopping', title: 'Checkout',
     contact: 'Contact', fullName: 'Full name', email: 'Email', phone: 'Phone',
     delivery: 'Delivery', street: 'Street address', city: 'City', zip: 'Postal code', note: 'Order note (optional)',
-    newsletter: 'Keep me posted on new drops and restocks',
+    newsletter: 'Send me emails about new drops and restocks (optional — unsubscribe any time)',
+    agreeBefore: 'I have read and agree to the ', terms: 'Terms', returns: 'Returns & cancellation policy', and: ' and the ', privacy: 'Privacy policy',
     createAccount: 'Create an account for faster checkout and order tracking (recommended)',
     accountPassword: 'Choose a password (8+ characters)',
     signedInAs: (e: string) => `Signed in as ${e}`,

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Session } from '@supabase/supabase-js';
-import { BarChart3, Bell, BookOpen, Clock, ExternalLink, LayoutGrid, LogOut, Package, Search, ShoppingBag, Type, Warehouse } from 'lucide-react';
+import { Accessibility, BarChart3, Bell, BookOpen, Clock, ExternalLink, LayoutGrid, LogOut, Package, Search, ShoppingBag, Type, Warehouse } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { storeConfig } from '@/store.config';
 import Login from './_components/Login';
@@ -17,9 +17,10 @@ import Seo from './_components/Seo';
 import Categories from './_components/Categories';
 import Preorders from './_components/Preorders';
 import Collection from './_components/Collection';
+import AccessibilityReports from './_components/AccessibilityReports';
 import './admin.css';
 
-type Tab = 'analytics' | 'orders' | 'preorders' | 'products' | 'categories' | 'inventory' | 'collection' | 'notifications' | 'design' | 'seo';
+type Tab = 'analytics' | 'orders' | 'preorders' | 'products' | 'categories' | 'inventory' | 'collection' | 'accessibility' | 'notifications' | 'design' | 'seo';
 const TABS: { id: Tab; label: string; icon: typeof Package }[] = [
   { id: 'analytics', label: 'נתונים', icon: BarChart3 },
   { id: 'orders', label: 'הזמנות', icon: ShoppingBag },
@@ -28,6 +29,7 @@ const TABS: { id: Tab; label: string; icon: typeof Package }[] = [
   { id: 'categories', label: 'קטגוריות', icon: LayoutGrid },
   { id: 'inventory', label: 'מלאי', icon: Warehouse },
   { id: 'collection', label: 'קולקציה', icon: BookOpen },
+  { id: 'accessibility', label: 'פניות נגישות', icon: Accessibility },
   { id: 'notifications', label: 'התראות', icon: Bell },
   { id: 'design', label: 'עיצוב', icon: Type },
   { id: 'seo', label: 'SEO וגוגל', icon: Search },
@@ -94,6 +96,7 @@ export default function AdminPage() {
         {tab === 'categories' && <Categories />}
         {tab === 'collection' && <Collection />}
         {tab === 'inventory' && <Inventory />}
+        {tab === 'accessibility' && <AccessibilityReports />}
         {tab === 'notifications' && <Notifications />}
         {tab === 'design' && <Design />}
         {tab === 'seo' && <Seo />}

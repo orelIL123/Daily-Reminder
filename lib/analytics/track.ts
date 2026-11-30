@@ -1,9 +1,11 @@
 'use client';
 import type { EventData, EventType } from './events';
+import { analyticsAllowed } from '@/lib/consent';
 
 /*
  * First-party, anonymous analytics: a random visitor id kept in this browser, a visit that ends after
  * 30 quiet minutes, and no names, emails, addresses or typed text.
+ * Runs only after the shopper agreed to analytics in the cookie banner.
  * Not counted: the owner's own browser (signed in to the admin), local development, and browsers
  * that send Global Privacy Control.
  */
@@ -25,6 +27,7 @@ function skip() {
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if (local && process.env.NEXT_PUBLIC_TRACK_LOCAL !== '1') return true;
   if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return true;
+  if (!analyticsAllowed()) return true;
   return !!read('dr-admin-auth');
 }
 

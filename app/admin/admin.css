@@ -394,3 +394,16 @@
 .adm-ed-preview { padding-top: 22px; text-align: left; justify-items: stretch; }
 .adm-ed-preview img { width: 100%; height: auto; margin: 0; }
 .adm-ed-preview .adm-preview-text { text-align: left; }
+
+/* ---------- accessibility reports ---------- */
+.adm-a11y-list { display: grid; gap: 10px; }
+.adm-a11y { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--a-line); border-radius: 14px; background: #fff; }
+.adm-a11y.s-new { border-inline-start: 4px solid var(--a-accent); }
+.adm-a11y.s-resolved { opacity: .65; }
+.adm-a11y header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.adm-a11y header a { color: var(--a-ink); }
+.adm-a11y header small { color: var(--a-sub); }
+.adm-a11y header select { margin-inline-start: auto; height: 32px; border-radius: 999px; border: 1px solid var(--a-line); padding: 0 10px; font: inherit; font-size: 13px; }
+.adm-a11y p { margin: 0; white-space: pre-line; line-height: 1.6; }
+.adm-a11y > small { color: var(--a-sub); }
+.adm-a11y input { height: 34px; padding: 0 10px; border: 1px solid var(--a-line); border-radius: 8px; font: inherit; font-size: 13px; }

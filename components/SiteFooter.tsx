@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { Mail, Phone } from 'lucide-react';
 import NotifyButton from './NotifyButton';
 import { useI18n } from '@/lib/i18n/client';
+import { openCookieSettings } from '@/lib/consent';
 import { useCategories, useProducts } from '@/lib/useProducts';
 import { storeConfig } from '@/store.config';
 
-const { brand, contact } = storeConfig;
+const { brand, contact, credit } = storeConfig;
 
 export default function SiteFooter() {
   const { t, href } = useI18n();
@@ -30,12 +31,19 @@ export default function SiteFooter() {
         <Link href="/legal/returns">{t.footer.returns}</Link>
         <Link href="/legal/terms">{t.footer.terms}</Link>
         <Link href="/legal/privacy">{t.footer.privacy}</Link>
+        <Link href="/legal/cookies">{t.footer.cookies}</Link>
         <Link href="/legal/accessibility">{t.footer.accessibility}</Link>
+        <button type="button" className="footer-linkbtn" onClick={openCookieSettings}>{t.footer.cookieSettings}</button>
       </nav>
       {categories.length > 0 && (
         <nav className="footer-cats" aria-label={t.showcase.categories}>
           {categories.map(c => <Link key={c.slug} href={href(`/collections/${c.slug}`)} prefetch={false}>{c.name}</Link>)}
         </nav>
+      )}
+      {credit && (
+        <a className="footer-credit" href={`https://wa.me/${credit.whatsappNumber}?text=${encodeURIComponent(credit.message)}`} target="_blank" rel="noopener noreferrer">
+          {credit.label} <strong>{credit.name}</strong>
+        </a>
       )}
     </footer>
   );

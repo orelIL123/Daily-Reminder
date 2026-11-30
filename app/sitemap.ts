@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: abs(productPath(p)), lastModified: p.updatedAt, changeFrequency: 'weekly' as const, priority: 0.8,
       images: [p.frontImage, p.backImage].filter(Boolean).map(u => abs(u!)),
     })),
-    ...Object.entries(LEGAL).filter(([, d]) => !d.draft)
+    ...Object.entries(LEGAL)
       .map(([k]) => ({ url: abs(`/legal/${k}`), changeFrequency: 'yearly' as const, priority: 0.2 })),
   ];
 }

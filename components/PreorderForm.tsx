@@ -68,6 +68,7 @@ export default function PreorderForm({ product, size, setSize, color, setColor, 
           </div>
           {error && <p className="preorder-error" role="alert">{error}</p>}
           <button className="focus-cta is-ready is-preorder" disabled={state === 'busy'}>{state === 'busy' ? t.preorder.sending : t.preorder.submit}</button>
+          <small className="preorder-privacy">{t.preorder.privacyNote} <a href="/legal/privacy" target="_blank">{t.preorder.privacyLink}</a></small>
         </form>
       )}
     </motion.div>

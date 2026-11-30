@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getSettings, siteUrl } from '@/lib/settings';
 import { themeVars } from '@/lib/theme';
 import Tracker from '@/components/Tracker';
+import CookieConsent from '@/components/legal/CookieConsent';
+import AccessibilityRoot from '@/components/legal/Accessibility';
 import '../fonts';
 import '../globals.css';
 
@@ -21,7 +23,7 @@ export default async function LegalLayout({ children }: Readonly<{ children: Rea
   const { theme } = await getSettings();
   return (
     <html lang="he" dir="rtl" style={themeVars(theme) as React.CSSProperties}>
-      <body className="legal-body">{children}<Tracker /></body>
+      <body className="legal-body"><AccessibilityRoot lang="he">{children}<Tracker /><CookieConsent lang="he" /></AccessibilityRoot></body>
     </html>
   );
 }

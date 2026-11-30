@@ -20,6 +20,7 @@ export default function ProductCard({ product: p, onOpen }: { product: Product; 
       }}>
       <div className="card-img">
         {soldOut && <span className="soldout-tag">{t.product.soldOut}</span>}
+        {p.preorder && <span className="soon-tag">{t.product.comingSoon}</span>}
         <img src={p.frontImage} alt={name(p)} loading="lazy" />
         {(p.backImage || p.sideImage) && <img className="card-img-alt" src={p.backImage || p.sideImage} alt="" loading="lazy" />}
       </div>

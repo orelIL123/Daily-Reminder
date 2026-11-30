@@ -59,6 +59,15 @@ const en = {
     color: 'Color', size: 'Size', soldOutSize: (s: string) => `${s} — sold out`,
     selectSize: 'Select a size', addToBag: (price: string) => `Add to bag — ${price}`, added: 'Added',
     onlyLeft: (n: number, s: string) => `Only ${n} left in ${s}`, soldOut: 'Sold out',
+    comingSoon: 'Coming soon', reserve: 'Reserve a pre-order', preorderNote: 'No payment now — we’ll call you when it lands.',
+    tapToTurn: 'Tap the piece to see the back', tapToFront: 'Tap to see the front',
+  },
+  preorder: {
+    title: 'Reserve your pre-order', name: 'Full name', phone: 'Phone', choose: 'Choose',
+    submit: 'Reserve my piece', sending: 'Sending…',
+    invalid: 'Please add your name and a valid phone number.', pickSize: 'Please choose a size.',
+    failed: 'Could not send right now. Please try again.',
+    doneTitle: 'You’re on the list.', doneText: (n: string) => `We’ll call you as soon as ${n} lands.`,
   },
   cart: {
     title: (n: number) => `Your bag (${n})`, label: 'Shopping bag', close: 'Close bag', empty: 'Your bag is empty.', keepExploring: 'Keep exploring',

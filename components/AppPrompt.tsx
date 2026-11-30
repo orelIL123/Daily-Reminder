@@ -51,6 +51,13 @@ export default function AppPrompt() {
     return () => window.clearTimeout(timer);
   }, [installEvt]);
 
+  useEffect(() => {
+    if (!mode) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode]);
+
   function dismiss() {
     try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* ignore */ }
     setMode(null);
@@ -66,26 +73,27 @@ export default function AppPrompt() {
   return (
     <AnimatePresence>
       {mode && (
-        <motion.aside className="app-prompt" role="dialog" aria-label={t.app.installTitle}
-          initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }}>
-          <img src="/icons/icon-192.png" alt="" />
-          <div>
+        <motion.div className="app-pop-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+          onMouseDown={e => { if (e.target === e.currentTarget) dismiss(); }}>
+          <motion.aside className="app-pop" role="dialog" aria-modal="true" aria-label={mode === 'notify' ? t.app.notify : t.app.installTitle}
+            initial={{ opacity: 0, scale: 0.9, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
+            <motion.img className="app-pop-icon" src="/icons/icon-192.png" alt=""
+              initial={{ rotate: -8, scale: 0.7 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.08 }} />
             <h3>{mode === 'notify' ? t.app.notify : t.app.installTitle}</h3>
             <p>{t.app.installText}</p>
             {mode === 'ios' && (
-              <p style={{ marginTop: 8 }}>
-                <ShareIcon /> {t.app.iosSteps}<br />{t.app.iosPushNote}
-              </p>
+              <p className="app-steps"><ShareIcon /> {t.app.iosSteps}<br />{t.app.iosPushNote}</p>
             )}
+            {mode === 'android' && !installEvt && <p className="app-steps">{t.app.androidSteps}</p>}
             <div className="app-actions">
               {mode === 'android' && installEvt && <button className="btn-primary" onClick={install}>{t.app.install}</button>}
-              {mode === 'android' && !installEvt && <p>{t.app.androidSteps}</p>}
               {mode === 'notify' && <NotifyButton />}
               <button className="btn-outline" onClick={dismiss}>{t.app.notNow}</button>
             </div>
-          </div>
-          <button className="app-prompt-close" aria-label={t.app.close} onClick={dismiss}><X size={16} /></button>
-        </motion.aside>
+            <button className="app-prompt-close" aria-label={t.app.close} onClick={dismiss}><X size={16} /></button>
+          </motion.aside>
+        </motion.div>
       )}
     </AnimatePresence>
   );

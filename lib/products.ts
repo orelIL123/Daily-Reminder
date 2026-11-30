@@ -22,6 +22,12 @@ export type Product = {
   sideImage?: string;
   /** Optional back view. Shown when a shopper taps a garment to turn it. */
   backImage?: string;
+  /** "Coming soon": shown with a label, and the buy button becomes a pre-order request. */
+  preorder?: boolean;
+  /** Swatch colour for each colour name, e.g. { Black: '#141414' }. */
+  colorHex?: Record<string, string>;
+  /** Photos for colours other than the main one. Missing views fall back to the main photos. */
+  colorImages?: Record<string, { front?: string; side?: string; back?: string }>;
   /** If set, the 3rd tap on the rail adds the piece to the bag with this size and opens the bag. */
   quickSize?: string;
   description: string;
@@ -37,7 +43,7 @@ export const initialProducts: Product[] = [
   { id: '04', name: 'Alpine Fleece', category: 'Outerwear', price: 499, frontImage: '/products/gen/alpine-fleece-front.webp', sideImage: '/products/gen/alpine-fleece-side.webp', backImage: '/products/gen/alpine-fleece-back.webp', description: 'Soft brushed fleece with an easy, relaxed fit.', colors: ['Ecru', 'Black'], sizes: ['S','M','L'] },
   { id: '05', name: 'Forest Hoodie', category: 'Essentials', price: 399, frontImage: '/products/gen/forest-hoodie-front.webp', sideImage: '/products/gen/forest-hoodie-side.webp', backImage: '/products/gen/forest-hoodie-back.webp', description: 'Our signature hoodie in deep forest green.', colors: ['Forest', 'Black'], sizes: ['S','M','L','XL'] },
   { id: '06', name: 'Blackout Overshirt', category: 'Outerwear', price: 469, frontImage: '/products/gen/blackout-overshirt-front.webp', sideImage: '/products/gen/blackout-overshirt-side.webp', backImage: '/products/gen/blackout-overshirt-back.webp', description: 'A clean, elevated layer for in-between seasons.', colors: ['Black'], sizes: ['S','M','L','XL'] },
-  { id: '07', name: 'Everyday Tee', category: 'T-Shirts', price: 169, frontImage: '/products/gen/everyday-tee-front.webp', sideImage: '/products/gen/everyday-tee-side.webp', backImage: '/products/gen/everyday-tee-back.webp', description: 'An exceptionally comfortable tee cut from soft heavyweight jersey.', colors: ['White', 'Black'], sizes: ['XS','S','M','L','XL'] },
+  { id: '07', name: 'Everyday Tee', category: 'Oversized T-Shirts', price: 169, frontImage: '/products/gen/everyday-tee-front.webp', sideImage: '/products/gen/everyday-tee-side.webp', backImage: '/products/gen/everyday-tee-back.webp', description: 'An exceptionally comfortable tee cut from soft heavyweight jersey.', colors: ['White', 'Black'], sizes: ['XS','S','M','L','XL'] },
   { id: '08', name: 'Stonewash Crew', category: 'Sweatshirts', price: 349, frontImage: '/products/gen/stonewash-crew-front.webp', sideImage: '/products/gen/stonewash-crew-side.webp', backImage: '/products/gen/stonewash-crew-back.webp', description: 'A washed cotton pullover with a lived-in hand feel.', colors: ['Stone', 'Slate'], sizes: ['S','M','L','XL'] },
   { id: '09', name: 'Coastal Hoodie', category: 'Essentials', price: 389, frontImage: '/products/gen/coastal-hoodie-front.webp', sideImage: '/products/gen/coastal-hoodie-side.webp', backImage: '/products/gen/coastal-hoodie-back.webp', description: 'A warm, clean everyday staple.', colors: ['Cream', 'Navy'], sizes: ['S','M','L','XL'] }
 ];

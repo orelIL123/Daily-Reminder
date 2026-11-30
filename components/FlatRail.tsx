@@ -128,7 +128,7 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
                 onMouseEnter={() => canHover && !drag.current.down && setActive(p.id)}
                 onFocus={e => { if (canHover || e.currentTarget.matches(':focus-visible')) setActive(p.id); }}
                 onClick={e => tap(p, e.currentTarget)}
-                aria-label={`${name(p)}, ${isSoldOut(p) ? t.product.soldOut : price(p.price)}`}
+                aria-label={`${name(p)}, ${isSoldOut(p) ? t.product.soldOut : p.preorder ? t.product.comingSoon : price(p.price)}`}
                 aria-current={open ? 'true' : undefined}
               >
                 <span className="fr-hang" style={{ width: dims.gw, height: gh, top: -HOOK_Y * gh }}>
@@ -146,6 +146,7 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
                     transition={{ type: 'spring', stiffness: 160, damping: 22 }}
                   />
                   {isSoldOut(p) && <span className="soldout-tag" aria-hidden="true">{t.product.soldOut}</span>}
+                  {p.preorder && <span className="soon-tag" aria-hidden="true">{t.product.comingSoon}</span>}
                 </span>
                 {showLabels && (
                   <motion.span className="fr-label" initial={false} animate={{ opacity: open ? 1 : 0, y: open ? 0 : 6 }}>

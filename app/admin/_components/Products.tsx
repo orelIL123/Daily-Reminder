@@ -7,7 +7,7 @@ import { supabaseBrowser } from '@/lib/supabase/browser';
 import { LOW_STOCK, PRODUCT_STATUS_LABEL, ils, type Category, type ProductRow, type ProductStatus } from '@/lib/admin/types';
 import ProductForm from './ProductForm';
 
-export const PRODUCT_SELECT = 'id, slug, category_id, name_he, name_en, description_he, description_en, status, price, compare_at_price, sort_order, updated_at, seo_title, seo_description, images:product_images(id, product_id, view, url), variants:product_variants(id, product_id, size, color, sku, stock, sort_order, is_active)';
+export const PRODUCT_SELECT = 'id, slug, category_id, name_he, name_en, description_he, description_en, status, price, compare_at_price, sort_order, updated_at, seo_title, seo_description, preorder, color_hex, images:product_images(id, product_id, view, url, color), variants:product_variants(id, product_id, size, color, sku, stock, sort_order, is_active)';
 
 export default function Products() {
   const [products, setProducts] = useState<ProductRow[]>([]);
@@ -21,7 +21,7 @@ export default function Products() {
     const db = supabaseBrowser();
     const [p, c] = await Promise.all([
       db.from('products').select(PRODUCT_SELECT).order('sort_order'),
-      db.from('categories').select('id, slug, name_he, name_en').order('sort_order'),
+      db.from('categories').select('id, slug, name_he, name_en, icon').order('sort_order'),
     ]);
     setProducts((p.data ?? []) as ProductRow[]);
     setCategories((c.data ?? []) as Category[]);
@@ -81,9 +81,9 @@ export default function Products() {
         {shown.map(p => {
           const live = p.variants.filter(v => v.is_active);
           const stock = live.reduce((s, v) => s + v.stock, 0);
-          const out = live.length > 0 && stock === 0;
+          const out = !p.preorder && live.length > 0 && stock === 0;
           const low = !out && live.some(v => v.stock > 0 && v.stock <= LOW_STOCK);
-          const front = p.images.find(i => i.view === 'front')?.url;
+          const front = p.images.find(i => i.view === 'front' && !i.color)?.url;
           return (
             <button key={p.id} className={`adm-prod ${out ? 'is-out' : ''}`} onClick={() => setEditing(p)}>
               <div className="adm-prod-img">{front && <img src={front} alt="" />}{out && <span className="adm-badge-out">אזל</span>}</div>
@@ -93,6 +93,7 @@ export default function Products() {
                 <div className="adm-prod-row">
                   <span>{ils(p.price)}</span>
                   <span className={`adm-pill p-${p.status}`}>{PRODUCT_STATUS_LABEL[p.status]}</span>
+                  {p.preorder && <span className="adm-pill p-soon">בקרוב</span>}
                 </div>
                 <small className={out ? 'tx-out' : low ? 'tx-low' : ''}>{out ? 'אזל מהמלאי' : `${stock} יח׳ במלאי${low ? ' · מלאי נמוך' : ''}`}</small>
               </div>

@@ -401,7 +401,7 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
           whileHover={canHover ? { scale: 1.045 } : undefined}
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           onClick={e => { if (!onClickGuard()) onTap(slot, e.currentTarget); }}
-          aria-label={`${isActive ? t.rail.tapContinue(label) : t.rail.bringFront(label)}${out ? ` — ${t.product.soldOut}` : ''}`}
+          aria-label={`${isActive ? t.rail.tapContinue(label) : t.rail.bringFront(label)}${out ? ` — ${t.product.soldOut}` : product.preorder ? ` — ${t.product.comingSoon}` : ''}`}
           tabIndex={isActive ? 0 : -1}
         >
           <motion.span className="g3d-glow-wrap" style={{ opacity: glow }} aria-hidden="true">
@@ -421,6 +421,7 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
           ))}
         </motion.button>
         {out && <motion.span className="soldout-tag" style={{ opacity }} aria-hidden="true">{t.product.soldOut}</motion.span>}
+        {product.preorder && <motion.span className="soon-tag" style={{ opacity }} aria-hidden="true">{t.product.comingSoon}</motion.span>}
         {storeConfig.rail.showPriceTags && (
           <motion.span className="g3d-tag" style={{ opacity }} aria-hidden="true">
             <i />{price(product.price)}

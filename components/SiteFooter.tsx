@@ -31,7 +31,6 @@ export default function SiteFooter() {
         <Link href="/legal/terms">{t.footer.terms}</Link>
         <Link href="/legal/privacy">{t.footer.privacy}</Link>
         <Link href="/legal/accessibility">{t.footer.accessibility}</Link>
-        <Link href={href('/account')}>{t.nav.account}</Link>
       </nav>
       {categories.length > 0 && (
         <nav className="footer-cats" aria-label={t.showcase.categories}>

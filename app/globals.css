@@ -692,3 +692,78 @@ a.card { display: block; }
 .collection-page { padding-top: 36px; min-height: 50vh; }
 .section-head h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 4vw, 48px); }
 @media (max-width: 860px) { .pdp { grid-template-columns: 1fr; padding-top: 14px; } .pdp > .focus-info { justify-self: center; max-width: 440px; } }
+
+/* ---------- product view: price first, then every choice, then "About this piece" ---------- */
+.focus-choices { width: 100%; display: grid; justify-items: center; gap: 16px; }
+.pick-row { width: 100%; display: grid; justify-items: center; gap: 9px; }
+.pick-label { display: inline-flex; align-items: baseline; gap: 8px; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--sub); }
+.pick-label b { font-weight: 600; letter-spacing: .08em; color: var(--ink); text-transform: none; font-size: 12.5px; display: inline-block; }
+.focus-desc { margin-top: 4px; border-bottom: 0; }
+@media (min-width: 900px) {
+  .focus-choices, .pick-row { justify-items: start; }
+  .size-pills, .swatches { justify-content: flex-start; }
+}
+
+/* colour swatches */
+.swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 4px; }
+.swatch { position: relative; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: none; padding: 0; }
+.swatch-dot { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1), inset 0 -6px 10px -6px rgba(0,0,0,.25), 0 2px 6px -2px rgba(0,0,0,.25); transition: transform .35s var(--ease); }
+.swatch.is-light .swatch-dot { box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 0 -6px 10px -6px rgba(0,0,0,.12); }
+.swatch-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); }
+.swatch.is-on .swatch-dot { transform: scale(.82); }
+.swatch-pulse { position: absolute; inset: 4px; border-radius: 50%; pointer-events: none; z-index: 0; }
+
+/* the piece turns around when tapped */
+.focus-visual.is-flippable { cursor: pointer; perspective: 1400px; -webkit-tap-highlight-color: transparent; outline-offset: 6px; }
+.flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-face.is-back { transform: rotateY(180deg); }
+.flip-face .focus-img { position: absolute; inset: 0; }
+.flip-hint { position: absolute; z-index: 3; left: 50%; bottom: -6px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: rgba(255,255,255,.82); border: 1px solid rgba(20,20,28,.08); color: #55535c; font-size: 11px; letter-spacing: .04em;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dye-wash { position: absolute; z-index: 0; left: 50%; top: 45%; width: 90%; aspect-ratio: 1; margin: -45% 0 0 -45%; border-radius: 50%; pointer-events: none; filter: blur(30px); }
+
+/* ---------- coming soon / pre-order ---------- */
+.soon-tag {
+  position: absolute; z-index: 4; top: 12%; left: 50%; transform: translateX(-50%);
+  padding: 6px 13px 5px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: #16161a; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  box-shadow: 0 10px 22px -12px rgba(0,0,0,.55);
+}
+.g3d .soon-tag { top: 16%; }
+.fr-item .soon-tag { top: 14%; font-size: 9px; padding: 4px 9px 3px; letter-spacing: .14em; }
+.card .soon-tag { top: 14px; left: 14px; transform: none; }
+.focus-visual .soon-tag { top: 3%; left: 2%; transform: none; }
+.soon-chip { display: inline-block; margin-inline-start: 10px; padding: 3px 9px 2px; border-radius: 999px; background: #16161a; color: #fff; font-size: 9.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; vertical-align: 2px; }
+.focus-cta.is-preorder { background: linear-gradient(120deg, #16161a, #3a3540 55%, #16161a); background-size: 200% 100%; animation: soon-shine 4s ease-in-out infinite; }
+@keyframes soon-shine { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+.preorder { width: 100%; overflow: hidden; }
+.preorder form { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
+.preorder header { display: flex; justify-content: space-between; align-items: center; }
+.preorder header strong { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.preorder-x { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--sub); }
+.preorder-x:hover { background: rgba(0,0,0,.05); }
+.preorder label { display: grid; gap: 5px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+.preorder input, .preorder select { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(0,0,0,.14); background: #fff; font: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink); outline: none; }
+.preorder input:focus, .preorder select:focus { border-color: var(--ink); }
+.preorder-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.preorder-error { margin: 0; font-size: 12.5px; color: #b4532a; }
+.preorder-done { display: grid; justify-items: center; gap: 6px; padding: 20px 16px; border-radius: 18px; background: #f3f7f3; text-align: center; }
+.preorder-done strong { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+.preorder-done p { margin: 0; font-size: 13.5px; color: var(--sub); }
+.preorder-tick { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #3f7d55; color: #fff; }
+
+/* ---------- home-screen popup ---------- */
+.app-pop-backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px;
+  background: rgba(24, 20, 30, .32); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.app-pop { position: relative; width: min(380px, 100%); display: grid; justify-items: center; gap: 10px; padding: 34px 26px 24px; border-radius: 28px; text-align: center;
+  background: #fff; box-shadow: 0 40px 90px -30px rgba(20, 16, 30, .55), 0 0 0 1px rgba(0,0,0,.04); }
+.app-pop-icon { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 16px 30px -14px rgba(0,0,0,.45); }
+.app-pop h3 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 1.2; }
+.app-pop p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--sub); }
+.app-pop .app-steps { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: #f6f5f3; color: #45434a; font-size: 13px; }
+.app-pop .app-actions { width: 100%; display: grid; gap: 8px; margin-top: 10px; }
+.app-pop .btn-primary, .app-pop .btn-outline { width: 100%; height: 46px; justify-content: center; }
+.app-pop .app-prompt-close { position: absolute; top: 12px; right: 12px; }

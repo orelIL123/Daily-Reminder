@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ShoppingBag, User, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { useI18n } from '@/lib/i18n/client';
-import { useCategories } from '@/lib/useProducts';
+import { useCategories, useEditorial } from '@/lib/useProducts';
 import { useFilter } from '@/lib/filter';
 import { storeConfig } from '@/store.config';
 import CategoryIcon from './CategoryIcon';
@@ -15,6 +15,7 @@ export default function SiteHeader() {
   const cart = useCart();
   const { t, href } = useI18n();
   const categories = useCategories();
+  const editorial = useEditorial();
   const { showCategory } = useFilter();
   const [menu, setMenu] = useState(false);
 
@@ -35,12 +36,11 @@ export default function SiteHeader() {
           <nav className="nav-links" aria-label={t.nav.main}>
             <Link href={href('/') + '#rail'}>{t.nav.newIn}</Link>
             <button onClick={() => pick(null)}>{t.nav.shopAll}</button>
-            <Link href={href('/') + '#editorial'}>{storeConfig.editorial.eyebrow}</Link>
+            <Link href={href('/') + '#editorial'}>{editorial.eyebrow || storeConfig.editorial.eyebrow}</Link>
           </nav>
         </div>
         <Link href={href('/')} className="brand" aria-label={t.nav.home}>{storeConfig.brand.name}{storeConfig.brand.accentDot && <span>.</span>}</Link>
         <div className="header-actions">
-          <Link href={href('/account')} aria-label={t.nav.account}><User size={18} strokeWidth={1.5} /></Link>
           <button aria-label={t.nav.bag(cart.count)} className="bag-btn" onClick={cart.open}>
             <ShoppingBag size={18} strokeWidth={1.5} />
             {cart.count > 0 && <span className="bag-count">{cart.count}</span>}
@@ -60,12 +60,11 @@ export default function SiteHeader() {
               <nav>
                 <button className="menu-all" onClick={() => pick(null)}>{t.nav.shopAll}</button>
                 {categories.map(c => (
-                  <button key={c.slug} onClick={() => pick(c.slug)}><CategoryIcon slug={c.slug} size={24} /> {c.name}</button>
+                  <button key={c.slug} onClick={() => pick(c.slug)}><CategoryIcon slug={c.slug} icon={c.icon} size={24} /> {c.name}</button>
                 ))}
               </nav>
               <footer>
-                <Link href={href('/') + '#editorial'} onClick={() => setMenu(false)}>{storeConfig.editorial.eyebrow} — {storeConfig.editorial.title}</Link>
-                <Link href={href('/account')} onClick={() => setMenu(false)}>{t.nav.account}</Link>
+                <Link href={href('/') + '#editorial'} onClick={() => setMenu(false)}>{[editorial.eyebrow, editorial.title].filter(Boolean).join(' — ')}</Link>
                 <a href={`mailto:${storeConfig.contact.email}`}>{storeConfig.contact.email}</a>
                 <a href={`tel:${storeConfig.contact.phoneIntl}`}>{storeConfig.contact.phone}</a>
               </footer>

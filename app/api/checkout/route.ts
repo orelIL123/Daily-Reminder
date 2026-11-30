@@ -36,9 +36,11 @@ export async function POST(req: Request) {
   // Resolve cart lines (product + size + color) to variant ids. Prices are never taken from the browser.
   const { data: variants, error: vErr } = await db
     .from('product_variants')
-    .select('id, product_id, size, color')
+    .select('id, product_id, size, color, product:products!inner(preorder)')
     .in('product_id', Array.from(new Set(lines.map(l => l.productId))));
   if (vErr) return fail('catalogue', 502);
+  // "coming soon" pieces are reserved through /api/preorder, never sold
+  if (variants?.some(v => (v.product as unknown as { preorder: boolean } | null)?.preorder)) return fail('unavailable', 409);
 
   const items = [];
   for (const l of lines) {

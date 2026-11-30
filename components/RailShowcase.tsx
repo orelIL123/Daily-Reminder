@@ -63,7 +63,7 @@ export default function RailShowcase({ products, onOpen, hiddenId }: { products:
             <motion.div key={current.id} className="showcase-caption-inner"
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
               <h3>{name(current)}</h3>
-              <p>{price(current.price)}</p>
+              <p>{price(current.price)}{current.preorder && <span className="soon-chip">{t.product.comingSoon}</span>}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -77,7 +77,7 @@ export default function RailShowcase({ products, onOpen, hiddenId }: { products:
       <nav className="showcase-cats" aria-label={t.showcase.categories}>
         {categories.map(c => (
           <button key={c.slug} onClick={() => showCategory(c.slug)}>
-            <CategoryIcon slug={c.slug} />
+            <CategoryIcon slug={c.slug} icon={c.icon} />
             <span><strong>{c.name}</strong></span>
           </button>
         ))}

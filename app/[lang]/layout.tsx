@@ -47,11 +47,11 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default async function RootLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ lang: string }> }>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const [{ products }, categories, { theme }] = await Promise.all([getCatalog(), getCategories(), getSettings()]);
+  const [{ products }, categories, { theme, editorial }] = await Promise.all([getCatalog(), getCategories(), getSettings()]);
   return (
     <html lang="en" dir="ltr" style={themeVars(theme) as React.CSSProperties}>
       <body style={{ ['--rail-finish' as string]: RAIL_FINISHES[storeConfig.rail.finish] }}>
-        <Providers products={products} categories={categories} lang={lang}>{children}</Providers>
+        <Providers products={products} categories={categories} editorial={editorial} lang={lang}>{children}</Providers>
       </body>
     </html>
   );

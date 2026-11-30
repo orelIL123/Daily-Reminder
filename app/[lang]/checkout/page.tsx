@@ -1,5 +1,6 @@
 'use client';
 
+import { imagesFor } from '@/lib/colors';
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabaseShopper } from '@/lib/supabase/shopper';
@@ -155,7 +156,7 @@ export default function CheckoutPage() {
           <ul>
             {rows.map(({ l, p }) => (
               <li key={l.key}>
-                <div className="thumb"><img src={p!.frontImage} alt="" /><span>{l.qty}</span></div>
+                <div className="thumb"><img src={imagesFor(p!, l.color).front} alt="" /><span>{l.qty}</span></div>
                 <div><strong>{name(p!)}</strong><small>{color(l.color)} · {l.size}</small></div>
                 <span>{price(p!.price * l.qty)}</span>
               </li>

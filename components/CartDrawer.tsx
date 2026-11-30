@@ -1,5 +1,6 @@
 'use client';
 
+import { imagesFor } from '@/lib/colors';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Minus, Plus, X } from 'lucide-react';
@@ -38,7 +39,7 @@ export default function CartDrawer() {
                 <ul className="drawer-lines">
                   {rows.map(({ line, product }) => (
                     <li key={line.key}>
-                      <img src={product!.frontImage} alt="" />
+                      <img src={imagesFor(product!, line.color).front} alt="" />
                       <div>
                         <strong>{name(product!)}</strong>
                         <small>{color(line.color)}</small>

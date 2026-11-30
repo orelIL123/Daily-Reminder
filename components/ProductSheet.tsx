@@ -8,9 +8,9 @@ import type { Product } from '@/lib/products';
 import type { FlightOrigin } from '@/lib/flight';
 import { useI18n } from '@/lib/i18n/client';
 import { useCart } from '@/lib/cart';
-import { isSoldOut } from '@/lib/useProducts';
 import { track } from '@/lib/analytics/track';
 import ProductInfo from './ProductInfo';
+import GarmentFlip from './GarmentFlip';
 
 /*
  * Product focus view: the whole page blurs behind, the piece and its buy card stay sharp.
@@ -22,6 +22,7 @@ export default function ProductSheet({ product, origin, onClose }: { product: Pr
   const cart = useCart();
   const { t, name } = useI18n();
   const [view, setView] = useState<'front' | 'back'>('front');
+  const [color, setColor] = useState('');
   const reduce = useReducedMotion();
   const visualRef = useRef<HTMLDivElement>(null);
   const [target, setTarget] = useState<DOMRect | null>(null);
@@ -38,6 +39,7 @@ export default function ProductSheet({ product, origin, onClose }: { product: Pr
   useEffect(() => {
     if (!product) return;
     setView('front');
+    setColor(product.colors[0] ?? '');
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -47,8 +49,6 @@ export default function ProductSheet({ product, origin, onClose }: { product: Pr
   const productId = product?.id;
   useEffect(() => { if (productId) track('product_view', { productId }); }, [productId]);
 
-  const back = product ? (product.backImage || product.sideImage || product.frontImage) : '';
-  const mirrored = product ? !product.backImage && !product.sideImage : false;
 
   return (
     <>
@@ -69,24 +69,9 @@ export default function ProductSheet({ product, origin, onClose }: { product: Pr
             exit={{ y: 20, scale: 0.97, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 220, damping: 26 }}
           >
-            <div ref={visualRef} className={`focus-visual ${isSoldOut(product) ? 'is-soldout' : ''}`}>
-              {isSoldOut(product) && <span className="soldout-tag">{t.product.soldOut}</span>}
-              <motion.img
-                className="focus-img" src={product.frontImage} alt={t.product.frontAlt(name(product))}
-                style={{ visibility: flying ? 'hidden' : 'visible' }}
-                initial={false}
-                animate={{ opacity: view === 'front' ? 1 : 0, rotateY: view === 'front' ? 0 : -70 }}
-                transition={{ type: 'spring', stiffness: 130, damping: 20 }}
-              />
-              <motion.img
-                className={`focus-img ${mirrored ? 'is-mirrored' : ''}`} src={back} alt={t.product.backAlt(name(product))}
-                initial={false}
-                animate={{ opacity: view === 'back' ? 1 : 0, rotateY: view === 'back' ? 0 : 70 }}
-                transition={{ type: 'spring', stiffness: 130, damping: 20 }}
-              />
-            </div>
+            <GarmentFlip product={product} view={view} setView={setView} color={color || product.colors[0] || ''} hideFront={flying} visualRef={visualRef} />
 
-            <ProductInfo key={product.id} product={product} view={view} setView={setView} onAdded={() => { onClose(); cart.open(); }} />
+            <ProductInfo key={product.id} product={product} view={view} setView={setView} color={color || product.colors[0] || ''} setColor={setColor} onAdded={() => { onClose(); cart.open(); }} />
           </motion.div>
         </motion.div>
       )}

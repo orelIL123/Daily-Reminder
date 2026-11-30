@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Session } from '@supabase/supabase-js';
-import { BarChart3, Bell, ExternalLink, LogOut, Package, Search, ShoppingBag, Type, Warehouse } from 'lucide-react';
+import { BarChart3, Bell, BookOpen, Clock, ExternalLink, LayoutGrid, LogOut, Package, Search, ShoppingBag, Type, Warehouse } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { storeConfig } from '@/store.config';
 import Login from './_components/Login';
@@ -14,14 +14,20 @@ import Notifications from './_components/Notifications';
 import Analytics from './_components/Analytics';
 import Design from './_components/Design';
 import Seo from './_components/Seo';
+import Categories from './_components/Categories';
+import Preorders from './_components/Preorders';
+import Collection from './_components/Collection';
 import './admin.css';
 
-type Tab = 'analytics' | 'orders' | 'products' | 'inventory' | 'notifications' | 'design' | 'seo';
+type Tab = 'analytics' | 'orders' | 'preorders' | 'products' | 'categories' | 'inventory' | 'collection' | 'notifications' | 'design' | 'seo';
 const TABS: { id: Tab; label: string; icon: typeof Package }[] = [
   { id: 'analytics', label: 'נתונים', icon: BarChart3 },
   { id: 'orders', label: 'הזמנות', icon: ShoppingBag },
+  { id: 'preorders', label: 'הזמנות מוקדמות', icon: Clock },
   { id: 'products', label: 'מוצרים', icon: Package },
+  { id: 'categories', label: 'קטגוריות', icon: LayoutGrid },
   { id: 'inventory', label: 'מלאי', icon: Warehouse },
+  { id: 'collection', label: 'קולקציה', icon: BookOpen },
   { id: 'notifications', label: 'התראות', icon: Bell },
   { id: 'design', label: 'עיצוב', icon: Type },
   { id: 'seo', label: 'SEO וגוגל', icon: Search },
@@ -83,7 +89,10 @@ export default function AdminPage() {
       <main className="adm-main">
         {tab === 'analytics' && <Analytics />}
         {tab === 'orders' && <Orders />}
+        {tab === 'preorders' && <Preorders />}
         {tab === 'products' && <Products />}
+        {tab === 'categories' && <Categories />}
+        {tab === 'collection' && <Collection />}
         {tab === 'inventory' && <Inventory />}
         {tab === 'notifications' && <Notifications />}
         {tab === 'design' && <Design />}

@@ -7,12 +7,16 @@ import { compose, prepare, scaleFor, type Prepared } from '@/lib/admin/compose';
 import { publishNow } from '@/lib/admin/settings';
 import { clip } from '@/lib/seo';
 import { storeConfig } from '@/store.config';
+import { swatchFor } from '@/lib/colors';
 import SearchPreview from './SearchPreview';
 import { PRODUCT_STATUS_LABEL, VIEW_LABEL, type Category, type ProductRow, type ProductStatus, type View } from '@/lib/admin/types';
 
 const SIZE_PRESETS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 const COLOR_SUGGESTIONS = ['White', 'Black', 'Navy', 'Cream', 'Gray', 'Stone', 'Forest'];
 const VIEWS: View[] = ['front', 'side', 'back'];
+/** Extra colours get a front and a back photo; anything missing falls back to the main photos. */
+const COLOR_VIEWS: View[] = ['front', 'back'];
+type ColorWork = { blobs: Partial<Record<View, Blob>>; removed: Partial<Record<View, boolean>> };
 const key = (color: string, size: string) => `${color}__${size}`;
 const BUCKET = 'product-images';
 /** Path inside the storage bucket for a public image URL, or null for images bundled with the site. */
@@ -31,6 +35,9 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
     status: (product?.status ?? 'draft') as ProductStatus,
     seo_title: product?.seo_title ?? '', seo_description: product?.seo_description ?? '',
   });
+  const [preorder, setPreorder] = useState(!!product?.preorder);
+  const [hex, setHex] = useState<Record<string, string>>(() => ({ ...(product?.color_hex ?? {}) }));
+  const colorWork = useRef<Record<string, ColorWork>>({});
   const live = product?.variants.filter(v => v.is_active) ?? [];
   const [sizes, setSizes] = useState<string[]>(product ? uniq(live.sort((a, b) => a.sort_order - b.sort_order).map(v => v.size)) : ['S', 'M', 'L', 'XL']);
   const [colors, setColors] = useState<string[]>(product ? uniq(live.map(v => v.color)) : ['White']);
@@ -39,7 +46,12 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
   const [newColor, setNewColor] = useState('');
 
   // photos: current URLs from the DB, plus freshly prepared uploads
-  const current = useMemo(() => Object.fromEntries((product?.images ?? []).map(i => [i.view, i.url])) as Partial<Record<View, string>>, [product]);
+  const current = useMemo(() => Object.fromEntries((product?.images ?? []).filter(i => !i.color).map(i => [i.view, i.url])) as Partial<Record<View, string>>, [product]);
+  const currentByColor = useMemo(() => {
+    const m: Record<string, Partial<Record<View, string>>> = {};
+    for (const i of product?.images ?? []) if (i.color && i.view !== 'detail') (m[i.color] ??= {})[i.view] = i.url;
+    return m;
+  }, [product]);
   const [prepared, setPrepared] = useState<Partial<Record<View, Prepared>>>({});
   const [composed, setComposed] = useState<Partial<Record<View, Blob>>>({});
   const [previews, setPreviews] = useState<Partial<Record<View, string>>>({});
@@ -111,7 +123,8 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
   }
 
   function addSize() { const s = newSize.trim().toUpperCase(); if (s && !sizes.includes(s)) setSizes([...sizes, s]); setNewSize(''); }
-  function addColor() { const c = newColor.trim(); if (c && !colors.includes(c)) setColors([...colors, c[0].toUpperCase() + c.slice(1)]); setNewColor(''); }
+  function addColor() { const raw = newColor.trim(); const c = raw && raw[0].toUpperCase() + raw.slice(1); if (c && !colors.includes(c)) setColors([...colors, c]); setNewColor(''); }
+  const makeMain = (c: string) => setColors([c, ...colors.filter(x => x !== c)]);
   const total = colors.reduce((s, c) => s + sizes.reduce((t, z) => t + (stock[key(c, z)] ?? 0), 0), 0);
 
   async function save() {
@@ -130,7 +143,8 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
         description_he: f.description_he.trim(), description_en: f.description_en.trim(),
         category_id: f.category_id || null, price,
         compare_at_price: f.compare_at_price === '' ? null : Number(f.compare_at_price),
-        status: f.status,
+        status: f.status, preorder,
+        color_hex: Object.fromEntries(colors.map(c => [c, hex[c] || swatchFor(null, c)])),
         seo_title: f.seo_title.trim(), seo_description: f.seo_description.trim(),
       };
       let id = product?.id;
@@ -154,9 +168,9 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
         const up = await db.storage.from('product-images').upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
         if (up.error) throw up.error;
         const url = db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-        const del = await db.from('product_images').delete().eq('product_id', id).eq('view', v);
+        const del = await db.from('product_images').delete().eq('product_id', id).eq('view', v).eq('color', '');
         if (del.error) throw del.error;
-        const ins = await db.from('product_images').insert({ product_id: id, view: v, url, alt_he: row.name_he, alt_en: row.name_en });
+        const ins = await db.from('product_images').insert({ product_id: id, view: v, color: '', url, alt_he: row.name_he, alt_en: row.name_en });
         if (ins.error) throw ins.error;
         const old = storagePath(current[v]);
         if (old) await db.storage.from(BUCKET).remove([old]);
@@ -166,10 +180,45 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
       for (const v of VIEWS) {
         if (!removed[v] || composed[v] || v === 'front') continue;
         setBusy(`מוחקים תמונת ${VIEW_LABEL[v]}…`);
-        const del = await db.from('product_images').delete().eq('product_id', id).eq('view', v);
+        const del = await db.from('product_images').delete().eq('product_id', id).eq('view', v).eq('color', '');
         if (del.error) throw del.error;
         const old = storagePath(current[v]);
         if (old) await db.storage.from(BUCKET).remove([old]);
+      }
+
+      // photos per colour (every colour but the main one)
+      const tag = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20) || 'c';
+      for (const c of colors.slice(1)) {
+        const w = colorWork.current[c];
+        if (!w) continue;
+        for (const v of COLOR_VIEWS) {
+          const blob = w.blobs[v];
+          const had = currentByColor[c]?.[v];
+          if (blob) {
+            setBusy(`מעלים תמונת ${VIEW_LABEL[v]} — ${c}…`);
+            const path = `${id}/${v}-${tag(c)}-${Date.now()}-h2.webp`;
+            const up = await db.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+            if (up.error) throw up.error;
+            const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+            const del = await db.from('product_images').delete().eq('product_id', id).eq('view', v).eq('color', c);
+            if (del.error) throw del.error;
+            const ins = await db.from('product_images').insert({ product_id: id, view: v, color: c, url, alt_he: `${row.name_he} — ${c}`, alt_en: `${row.name_en} — ${c}` });
+            if (ins.error) throw ins.error;
+          } else if (w.removed[v] && had) {
+            const del = await db.from('product_images').delete().eq('product_id', id).eq('view', v).eq('color', c);
+            if (del.error) throw del.error;
+          } else continue;
+          const old = storagePath(had);
+          if (old) await db.storage.from(BUCKET).remove([old]);
+        }
+      }
+      // colours that were removed, or became the main colour: drop their own photos
+      for (const [c, views] of Object.entries(currentByColor)) {
+        if (colors.slice(1).includes(c)) continue;
+        const del = await db.from('product_images').delete().eq('product_id', id).eq('color', c);
+        if (del.error) throw del.error;
+        const paths = Object.values(views).map(storagePath).filter((x): x is string => !!x);
+        if (paths.length) await db.storage.from(BUCKET).remove(paths);
       }
 
       setBusy('מעדכנים מלאי…');
@@ -232,6 +281,11 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
           </label>
           <label>מחיר (₪)<input type="number" min="0" step="1" inputMode="decimal" value={f.price} onChange={set('price')} dir="ltr" /></label>
           <label>מחיר לפני הנחה (לא חובה)<input type="number" min="0" step="1" inputMode="decimal" value={f.compare_at_price} onChange={set('compare_at_price')} dir="ltr" /></label>
+          <label className={`span2 adm-switch ${preorder ? 'is-on' : ''}`}>
+            <input type="checkbox" checked={preorder} onChange={e => setPreorder(e.target.checked)} />
+            <span className="adm-switch-ui" aria-hidden="true" />
+            <span><b>בקרוב — הזמנה מוקדמת</b><small>המוצר יוצג עם תווית Coming soon, ובמקום כפתור הקנייה יופיע "Reserve a pre-order" — טופס עם שם, טלפון, מידה וצבע. הבקשות מגיעות ללשונית "הזמנות מוקדמות".</small></span>
+          </label>
         </div>
 
         <h3>איך המוצר מופיע בגוגל (לא חובה)</h3>
@@ -243,22 +297,39 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
           title={f.seo_title || `${f.name_en || 'Product name'} — ${storeConfig.brand.name}`}
           description={clip(f.seo_description || f.description_en || `${f.name_en} by ${storeConfig.brand.name}.`)} />
 
-        <h3>מידות, צבעים ומלאי</h3>
+        <h3>מידות</h3>
         <div className="adm-tags">
-          <span>מידות:</span>
           {SIZE_PRESETS.map(s => (
             <button key={s} className={sizes.includes(s) ? 'is-on' : ''} onClick={() => setSizes(sizes.includes(s) ? sizes.filter(x => x !== s) : SIZE_PRESETS.filter(x => x === s || sizes.includes(x)).concat(sizes.filter(x => !SIZE_PRESETS.includes(x))))}>{s}</button>
           ))}
           {sizes.filter(s => !SIZE_PRESETS.includes(s)).map(s => <button key={s} className="is-on" onClick={() => setSizes(sizes.filter(x => x !== s))}>{s} ×</button>)}
           <input value={newSize} onChange={e => setNewSize(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSize())} placeholder="מידה אחרת" dir="ltr" />
         </div>
+        <h3>צבעים</h3>
+        <p className="adm-note">הצבע הראשון הוא הראשי — הוא משתמש בתמונות שלמעלה. לכל צבע נוסף אפשר להעלות תמונת חזית וגב משלו (לא חובה — בלי תמונה יוצגו התמונות הראשיות). לחיצה על העיגול בוחרת את גוון הכפתור באתר.</p>
+        <div className="adm-colors">
+          {colors.map((c, i) => (
+            <div key={c} className="adm-color">
+              <div className="adm-color-head">
+                <label className="adm-swatch" title="בחירת גוון" style={{ background: hex[c] || swatchFor(null, c) }}>
+                  <input type="color" value={hex[c] || swatchFor(null, c)} onChange={e => setHex(h => ({ ...h, [c]: e.target.value }))} aria-label={`גוון ${c}`} />
+                </label>
+                <b dir="ltr">{c}</b>
+                {i === 0 ? <span className="adm-pill p-active">ראשי</span> : <button type="button" className="adm-link" onClick={() => makeMain(c)}>הפיכה לראשי</button>}
+                <button type="button" className="adm-icon adm-color-del" onClick={() => setColors(colors.filter(x => x !== c))} aria-label={`הסרת ${c}`} disabled={colors.length === 1}><Trash2 size={14} /></button>
+              </div>
+              {i > 0 && (
+                <ColorPhotos color={c} current={currentByColor[c] ?? {}} onChange={w => { colorWork.current[c] = w; }} />
+              )}
+            </div>
+          ))}
+        </div>
         <div className="adm-tags">
-          <span>צבעים:</span>
-          {colors.map(c => <button key={c} className="is-on" onClick={() => setColors(colors.filter(x => x !== c))}>{c} ×</button>)}
-          {COLOR_SUGGESTIONS.filter(c => !colors.includes(c)).slice(0, 4).map(c => <button key={c} onClick={() => setColors([...colors, c])}><Plus size={12} /> {c}</button>)}
-          <input value={newColor} onChange={e => setNewColor(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addColor())} placeholder="צבע (באנגלית)" dir="ltr" />
+          {COLOR_SUGGESTIONS.filter(c => !colors.includes(c)).slice(0, 5).map(c => <button key={c} onClick={() => setColors([...colors, c])}><Plus size={12} /> {c}</button>)}
+          <input value={newColor} onChange={e => setNewColor(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addColor())} placeholder="צבע חדש (באנגלית) + Enter" dir="ltr" />
         </div>
 
+        <h3>מלאי לכל מידה וצבע</h3>
         {sizes.length > 0 && colors.length > 0 && (
           <div className="adm-table-wrap">
             <table className="adm-table adm-stock">
@@ -277,7 +348,7 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
             </table>
           </div>
         )}
-        <p className="adm-note">סה״כ במלאי: <b>{total}</b> יח׳.{total === 0 && ' המוצר יוצג באתר באפור עם תווית "אזל".'}</p>
+        <p className="adm-note">סה״כ במלאי: <b>{total}</b> יח׳.{preorder ? ' במצב "בקרוב" המלאי לא נבדק — אפשר לשריין כל מידה.' : total === 0 && ' המוצר יוצג באתר באפור עם תווית "אזל".'}</p>
 
         {error && <p className="adm-error" role="alert">{error}</p>}
         <footer className="adm-panel-foot">
@@ -308,6 +379,59 @@ function PhotoDrop({ label, required, src, isNew, warn, info, onPick, onRemove }
       {warn && <span className="adm-warn"><AlertTriangle size={13} /> {warn}</span>}
       {info && !warn && <span className="adm-info"><Check size={13} /> {info}</span>}
       <input ref={input} type="file" accept="image/png,image/webp,image/jpeg,image/avif" hidden onChange={e => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
+    </div>
+  );
+}
+
+/** Front + back photos for one extra colour. Prepares and composes the uploads itself and reports them to the form. */
+function ColorPhotos({ color, current, onChange }: { color: string; current: Partial<Record<View, string>>; onChange: (w: ColorWork) => void }) {
+  const [prepared, setPrepared] = useState<Partial<Record<View, Prepared>>>({});
+  const [previews, setPreviews] = useState<Partial<Record<View, string>>>({});
+  const [removed, setRemoved] = useState<Partial<Record<View, boolean>>>({});
+  const [warn, setWarn] = useState<Partial<Record<View, string>>>({});
+  const [busy, setBusy] = useState<Partial<Record<View, boolean>>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const shared = prepared.front ? scaleFor(prepared.front) : undefined;
+      const blobs: Partial<Record<View, Blob>> = {};
+      for (const v of COLOR_VIEWS) if (prepared[v]) blobs[v] = await compose(prepared[v]!, shared);
+      if (cancelled) return;
+      onChange({ blobs, removed });
+      setPreviews(old => {
+        Object.values(old).forEach(u => u && URL.revokeObjectURL(u));
+        return Object.fromEntries(Object.entries(blobs).map(([v, b]) => [v, URL.createObjectURL(b!)]));
+      });
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prepared, removed]);
+
+  async function pick(view: View, file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) return;
+    setBusy(b => ({ ...b, [view]: true }));
+    const p = await prepare(file);
+    setBusy(b => ({ ...b, [view]: false }));
+    setWarn(w => ({ ...w, [view]: p.transparent || p.bgRemoved ? '' : 'הרקע לא הוסר — עדיף רקע לבן/אפור חלק או PNG שקוף.' }));
+    setPrepared(s => ({ ...s, [view]: p }));
+    setRemoved(r => ({ ...r, [view]: false }));
+  }
+  function remove(view: View) {
+    setPrepared(s => { const n = { ...s }; delete n[view]; return n; });
+    setWarn(w => ({ ...w, [view]: '' }));
+    if (current[view]) setRemoved(r => ({ ...r, [view]: true }));
+  }
+
+  return (
+    <div className="adm-photos adm-photos-sm">
+      {COLOR_VIEWS.map(v => (
+        <PhotoDrop key={v} label={`${VIEW_LABEL[v]} · ${color}`} required={false}
+          src={previews[v] ?? (removed[v] ? undefined : current[v])} isNew={!!previews[v]} warn={warn[v]}
+          info={busy[v] ? 'מעבדים…' : removed[v] ? 'התמונה תימחק בשמירה' : undefined}
+          onPick={file => pick(v, file)}
+          onRemove={previews[v] || (current[v] && !removed[v]) ? () => remove(v) : undefined} />
+      ))}
     </div>
   );
 }

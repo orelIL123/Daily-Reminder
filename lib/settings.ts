@@ -3,9 +3,10 @@ import { cache } from 'react';
 import { supabasePublic } from './supabase/public';
 import { readTheme, type Theme } from './theme';
 import { readSeo, type SeoSettings } from './seo';
+import { readEditorial, type Editorial } from './editorial';
 
 /** The settings the owner edits in the admin. Falls back to the defaults if the database is unreachable. */
-export const getSettings = cache(async (): Promise<{ theme: Theme; seo: SeoSettings }> => {
+export const getSettings = cache(async (): Promise<{ theme: Theme; seo: SeoSettings; editorial: Editorial }> => {
   const db = supabasePublic();
   let rows: { key: string; value: unknown }[] = [];
   if (db) {
@@ -14,7 +15,7 @@ export const getSettings = cache(async (): Promise<{ theme: Theme; seo: SeoSetti
     rows = data ?? [];
   }
   const get = (k: string) => rows.find(r => r.key === k)?.value;
-  return { theme: readTheme(get('theme')), seo: readSeo(get('seo')) };
+  return { theme: readTheme(get('theme')), seo: readSeo(get('seo')), editorial: readEditorial(get('editorial')) };
 });
 
 /** The public address of the site: the domain from the admin, else the environment, else the Vercel address. */

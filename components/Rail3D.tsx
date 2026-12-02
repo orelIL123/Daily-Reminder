@@ -435,7 +435,6 @@ function Garment({ slot, slots, product, geo, gh, offset, swing, isActive, away,
           ))}
         </motion.button>
         {out && <motion.span className="soldout-tag" style={{ opacity }} aria-hidden="true">{t.product.soldOut}</motion.span>}
-        {product.preorder && <motion.span className="soon-tag" style={{ opacity }} aria-hidden="true">{t.product.comingSoon}</motion.span>}
         {storeConfig.rail.showPriceTags && (
           <motion.span className="g3d-tag" style={{ opacity }} aria-hidden="true">
             <i />{price(product.price)}

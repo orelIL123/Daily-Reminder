@@ -164,7 +164,6 @@ export default function FlatRail({ products, onOpen, activeId, onActiveChange, p
                     />
                   )}
                   {isSoldOut(p) && <span className="soldout-tag" aria-hidden="true">{t.product.soldOut}</span>}
-                  {p.preorder && <span className="soon-tag" aria-hidden="true">{t.product.comingSoon}</span>}
                 </span>
                 {showLabels && (
                   <motion.span className="fr-label" initial={false} animate={{ opacity: open ? 1 : 0, y: open ? 0 : 6 }}>

@@ -729,24 +729,16 @@ a.card { display: block; }
 .dye-wash { position: absolute; z-index: 0; left: 50%; top: 45%; width: 90%; aspect-ratio: 1; margin: -45% 0 0 -45%; border-radius: 50%; pointer-events: none; filter: blur(30px); }
 
 /* ---------- coming soon / pre-order ---------- */
-.soon-tag {
-  position: absolute; z-index: 4; top: 12%; left: 50%; transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 6px 12px 6px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none;
-  background: rgba(255, 255, 255, .82); color: #16161a; font-size: 9.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; line-height: 1;
-  border: 1px solid rgba(22, 22, 26, .12);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
+.soon-tag { display: none; }
+/* "Coming soon": plain text on the page background, no pill */
+.soon-chip, .soon-text {
+  display: inline-block; color: #8a6a2e; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  background: none; border: 0; padding: 0; line-height: 1.4; vertical-align: 1px;
 }
-.soon-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #e2a02a; box-shadow: 0 0 0 0 rgba(226, 160, 42, .55); animation: soon-dot 2s ease-out infinite; }
-@keyframes soon-dot { 0% { box-shadow: 0 0 0 0 rgba(226, 160, 42, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(226, 160, 42, 0); } }
-@media (prefers-reduced-motion: reduce) { .soon-tag::before { animation: none; } }
-html.a11y-contrast .soon-tag { background: #000; border-color: #fff; }
-.g3d .soon-tag { top: 100%; margin-top: 2px; }
-.fr-item .soon-tag { top: auto; bottom: -6px; font-size: 8.5px; padding: 5px 9px 5px 8px; gap: 6px; letter-spacing: .13em; }
-.card .soon-tag { top: auto; bottom: 12px; }
-.focus-visual .soon-tag { top: 3%; left: 2%; transform: none; }
-.soon-chip { display: inline-block; margin-inline-start: 10px; padding: 3px 9px 2px; border-radius: 999px; background: #16161a; color: #fff; font-size: 9.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; vertical-align: 2px; }
+.soon-chip { margin-inline-start: 12px; }
+.soon-chip.is-before { margin-inline: 0 12px; }
+.card small .soon-text { margin-inline-end: 10px; font-size: 9.5px; }
+html.a11y-contrast .soon-chip, html.a11y-contrast .soon-text { color: #000 !important; }
 .focus-cta.is-preorder { display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; }
 .focus-cta.is-preorder { background: linear-gradient(120deg, #16161a, #3a3540 55%, #16161a); background-size: 200% 100%; animation: soon-shine 4s ease-in-out infinite; }
 @keyframes soon-shine { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
@@ -841,7 +833,7 @@ html.a11y-contrast body { background: #fff !important; }
 html.a11y-contrast p, html.a11y-contrast small, html.a11y-contrast span, html.a11y-contrast label, html.a11y-contrast h1, html.a11y-contrast h2, html.a11y-contrast h3 { color: #000 !important; }
 html.a11y-contrast button, html.a11y-contrast input, html.a11y-contrast select, html.a11y-contrast textarea { border-color: #000 !important; }
 html.a11y-contrast .btn-primary, html.a11y-contrast .focus-cta.is-ready, html.a11y-contrast .is-on { background: #000 !important; color: #fff !important; }
-html.a11y-contrast .btn-primary *, html.a11y-contrast .is-on *, html.a11y-contrast .soon-tag, html.a11y-contrast .soon-chip, html.a11y-contrast .a11y-fab { color: #fff !important; }
+html.a11y-contrast .btn-primary *, html.a11y-contrast .is-on *, html.a11y-contrast .a11y-fab { color: #fff !important; }
 html.a11y-links a { text-decoration: underline !important; text-underline-offset: 3px; outline: 1px dashed transparent; }
 html.a11y-links a:hover, html.a11y-links a:focus { background: #fff3b0; color: #000 !important; }
 html.a11y-readable body, html.a11y-readable body * { font-family: Arial, 'Heebo', system-ui, sans-serif !important; font-style: normal !important; letter-spacing: .01em !important; }
@@ -891,3 +883,8 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 .pay-hold { font-size: 12.5px; color: #777; text-align: center; margin: 0; }
 .footer-social { display: inline-flex; align-items: center; gap: 6px; }
 .menu-panel footer a.menu-social { display: inline-flex; align-items: center; gap: 8px; }
+
+/* pieces that don't hang on the rails: no hanger in the photo */
+.card-img img.is-bare { clip-path: inset(9.8% 0 0 0); transform: translateY(var(--bare-shift, -4.9%)); }
+.card:hover .card-img img.is-bare { transform: translateY(var(--bare-shift, -4.9%)) scale(1.03); }
+.focus-visual.is-bare .focus-img { clip-path: inset(9.8% 0 0 0); }

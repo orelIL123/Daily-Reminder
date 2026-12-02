@@ -68,7 +68,7 @@ export default function Rails() {
   return (
     <>
       <div className="adm-head">
-        <div><h1>מסילות</h1><p>מה תלוי על כל מסילה. עד {RAIL_MAX} בגדים בכל מסילה, כדי שהאתר יישאר מהיר. על המסילות תלויות רק חולצות ומכנסיים. כל שאר הפריטים מופיעים בקטלוג שמתחת.</p></div>
+        <div><h1>מסילות</h1><p>מה תלוי על כל מסילה. עד {RAIL_MAX} בגדים בכל מסילה, כדי שהאתר יישאר מהיר. על המסילות תלויות רק חולצות, קפוצ׳ונים ומכנסיים. כל שאר הפריטים מופיעים בקטלוג שמתחת.</p></div>
         <div className="adm-head-actions">
           {dirty && <button className="adm-btn" onClick={() => setRails(saved!)}>ביטול</button>}
           <button className="adm-btn adm-btn-dark" onClick={save} disabled={!dirty || busy}>{busy ? 'שומרים…' : 'שמירה ופרסום'}</button>
@@ -96,8 +96,8 @@ export default function Rails() {
               {auto ? (
                 <p className="adm-note">
                   {items.length > RAIL_MAX
-                    ? `יש ${items.length} חולצות ומכנסיים פעילים — על המסילה יופיעו ${RAIL_MAX} הראשונים לפי הסדר בלשונית מוצרים. השאר מופיעים רק בקטלוג.`
-                    : `כל ${items.length} החולצות והמכנסיים מופיעים על המסילה, לפי הסדר בלשונית מוצרים.`}
+                    ? `יש ${items.length} חולצות, קפוצ׳ונים ומכנסיים פעילים — על המסילה יופיעו ${RAIL_MAX} הראשונים לפי הסדר בלשונית מוצרים. השאר מופיעים רק בקטלוג.`
+                    : `כל ${items.length} הפריטים האלה מופיעים על המסילה, לפי הסדר בלשונית מוצרים.`}
                 </p>
               ) : (
                 <>

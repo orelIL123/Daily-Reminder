@@ -7,6 +7,7 @@ import { imagesFor, swatchFor } from '@/lib/colors';
 import { useI18n } from '@/lib/i18n/client';
 import { isSoldOut } from '@/lib/useProducts';
 import type { ProductViewSide } from './ProductInfo';
+import { onRail } from '@/lib/rails';
 
 /*
  * The big picture in the product view: tap it to turn the piece around (front ⇄ back), like turning a hanger.
@@ -25,13 +26,12 @@ export default function GarmentFlip({ product, view, setView, color, hideFront, 
   const turned = view === 'back';
 
   return (
-    <div ref={visualRef} className={`focus-visual is-flippable ${isSoldOut(product) ? 'is-soldout' : ''} ${className}`}
+    <div ref={visualRef} className={`focus-visual is-flippable ${isSoldOut(product) ? 'is-soldout' : ''} ${onRail(product.categorySlug) ? '' : 'is-bare'} ${className}`}
       role="button" tabIndex={0} aria-pressed={turned}
       aria-label={turned ? t.product.tapToFront : t.product.tapToTurn}
       onClick={() => setView(turned ? 'front' : 'back')}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setView(turned ? 'front' : 'back'); } }}>
       {isSoldOut(product) && <span className="soldout-tag">{t.product.soldOut}</span>}
-      {product.preorder && <span className="soon-tag">{t.product.comingSoon}</span>}
 
       {/* colour wash when the colour changes */}
       <AnimatePresence>

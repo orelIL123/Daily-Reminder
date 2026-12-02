@@ -11,7 +11,7 @@ import { swatchFor } from '@/lib/colors';
 import SearchPreview from './SearchPreview';
 import { PRODUCT_STATUS_LABEL, VIEW_LABEL, type Category, type ProductRow, type ProductStatus, type View } from '@/lib/admin/types';
 
-const SIZE_PRESETS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+import { CLOTHING_SIZES, ONE_SIZE, SHOE_SIZES, sizeKind } from '@/lib/sizes';
 const COLOR_SUGGESTIONS = ['White', 'Black', 'Navy', 'Cream', 'Gray', 'Stone', 'Forest'];
 const VIEWS: View[] = ['front', 'side', 'back'];
 /** Extra colours get their own front, side and back photos; anything missing falls back to the main photos. */
@@ -122,7 +122,25 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
     }
   }
 
-  function addSize() { const s = newSize.trim().toUpperCase(); if (s && !sizes.includes(s)) setSizes([...sizes, s]); setNewSize(''); }
+  // shoes get number sizes, hats / kippot / luggage have no size
+  const kind = sizeKind(categories.find(c => c.id === f.category_id)?.slug);
+  const SIZE_PRESETS = kind === 'shoes' ? SHOE_SIZES : kind === 'none' ? [ONE_SIZE] : CLOTHING_SIZES;
+  const lastKind = useRef(kind);
+  useEffect(() => {
+    if (lastKind.current === kind) return;
+    lastKind.current = kind;
+    setSizes(kind === 'none' ? [ONE_SIZE] : kind === 'shoes' ? ['40', '41', '42', '43', '44', '45'] : ['S', 'M', 'L', 'XL']);
+  }, [kind]);
+  // "40-45" adds the whole range
+  function addSize() {
+    const raw = newSize.trim().toUpperCase();
+    const range = raw.match(/^(\d{1,2})\s*[-–]\s*(\d{1,2})$/);
+    const add = range && +range[2] >= +range[1] && +range[2] - +range[1] <= 20
+      ? Array.from({ length: +range[2] - +range[1] + 1 }, (_, i) => String(+range[1] + i))
+      : raw ? [raw] : [];
+    setSizes(prev => [...prev.filter(s => s !== ONE_SIZE || kind === 'none'), ...add.filter(s => !prev.includes(s))]);
+    setNewSize('');
+  }
   function addColor() { const raw = newColor.trim(); const c = raw && raw[0].toUpperCase() + raw.slice(1); if (c && !colors.includes(c)) setColors([...colors, c]); setNewColor(''); }
   const makeMain = (c: string) => setColors([c, ...colors.filter(x => x !== c)]);
   const total = colors.reduce((s, c) => s + sizes.reduce((t, z) => t + (stock[key(c, z)] ?? 0), 0), 0);
@@ -298,12 +316,13 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
           description={clip(f.seo_description || f.description_en || `${f.name_en} by ${storeConfig.brand.name}.`)} />
 
         <h3>מידות</h3>
+        <p className="adm-note">{kind === 'none' ? 'פריט ללא מידה — באתר לא תוצג בחירת מידה.' : kind === 'shoes' ? 'מידות נעליים. אפשר להקליד טווח, למשל 40-45, ולהוסיף בבת אחת.' : 'אפשר להקליד מידה אחרת או טווח מספרים (למשל 40-45).'}</p>
         <div className="adm-tags">
           {SIZE_PRESETS.map(s => (
             <button key={s} className={sizes.includes(s) ? 'is-on' : ''} onClick={() => setSizes(sizes.includes(s) ? sizes.filter(x => x !== s) : SIZE_PRESETS.filter(x => x === s || sizes.includes(x)).concat(sizes.filter(x => !SIZE_PRESETS.includes(x))))}>{s}</button>
           ))}
           {sizes.filter(s => !SIZE_PRESETS.includes(s)).map(s => <button key={s} className="is-on" onClick={() => setSizes(sizes.filter(x => x !== s))}>{s} ×</button>)}
-          <input value={newSize} onChange={e => setNewSize(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSize())} placeholder="מידה אחרת" dir="ltr" />
+          <input value={newSize} onChange={e => setNewSize(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSize())} placeholder={kind === 'shoes' ? '40-45' : 'מידה אחרת'} dir="ltr" />
         </div>
         <h3>צבעים</h3>
         <p className="adm-note">הצבע הראשון הוא הראשי — הוא משתמש בתמונות שלמעלה. לכל צבע נוסף אפשר להעלות תמונת חזית, צד וגב משלו (לא חובה — בלי תמונה יוצגו התמונות הראשיות). לחיצה על העיגול בוחרת את גוון הכפתור באתר.</p>

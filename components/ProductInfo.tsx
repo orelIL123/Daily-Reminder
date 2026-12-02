@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { hasNoSize, ONE_SIZE } from '@/lib/sizes';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import type { Product } from '@/lib/products';
@@ -24,8 +25,10 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
 }) {
   const cart = useCart();
   const { t, tr, name, price, description, category, color: colorName } = useI18n();
-  const [size, setSize] = useState('');
+  const noSize = hasNoSize(product);
+  const [size, setSize] = useState(noSize ? product.sizes[0] ?? ONE_SIZE : '');
   const [added, setAdded] = useState(false);
+  useEffect(() => { setSize(hasNoSize(product) ? product.sizes[0] ?? ONE_SIZE : ''); }, [product]);
   const pre = !!product.preorder;
   const out = isSoldOut(product);
 
@@ -40,12 +43,12 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
     if (c === color) return;
     setColor(c);
     // keep the size if it is still in stock in the new colour
-    if (size && stockFor(product, size, c) === 0) setSize('');
+    if (size && !noSize && stockFor(product, size, c) === 0) setSize('');
   }
 
   const colors = product.colors.filter(Boolean);
   const preorderLink = `https://wa.me/${storeConfig.contact.whatsappNumber}?text=${encodeURIComponent(
-    `Hi Daily Reminder, I'd like to pre-order: ${name(product)}${size ? `, size ${size}` : ''}${color ? `, colour ${color}` : ''}.`)}`;
+    `Hi Daily Reminder, I'd like to pre-order: ${name(product)}${size && !noSize ? `, size ${size}` : ''}${color ? `, colour ${color}` : ''}.`)}`;
 
   return (
     <div className="focus-info">
@@ -65,7 +68,7 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
           <button role="tab" aria-selected={view === 'back'} className={view === 'back' ? 'is-on' : ''} onClick={() => setView('back')}>{t.product.back}</button>
         </div>
 
-        <div className="pick-row">
+        {!noSize && <div className="pick-row">
           <span className="pick-label">{t.product.size}{size && <b>{size}</b>}</span>
           <div className="size-pills" role="radiogroup" aria-label={t.product.size}>
             {product.sizes.map(s => {
@@ -77,7 +80,7 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
               );
             })}
           </div>
-        </div>
+        </div>}
 
         {colors.length > 0 && (
           <div className="pick-row">

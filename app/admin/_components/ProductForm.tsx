@@ -284,7 +284,7 @@ export default function ProductForm({ product, categories, nextSort, onClose }: 
           <label className={`span2 adm-switch ${preorder ? 'is-on' : ''}`}>
             <input type="checkbox" checked={preorder} onChange={e => setPreorder(e.target.checked)} />
             <span className="adm-switch-ui" aria-hidden="true" />
-            <span><b>בקרוב — הזמנה מוקדמת</b><small>המוצר יוצג עם תווית Coming soon, ובמקום כפתור הקנייה יופיע "Reserve a pre-order" — טופס עם שם, טלפון, מידה וצבע. הבקשות מגיעות ללשונית "הזמנות מוקדמות".</small></span>
+            <span><b>בקרוב — הזמנה מוקדמת</b><small>המוצר יוצג עם תווית Coming soon, ובמקום כפתור הקנייה יופיע "Pre-order on WhatsApp" שפותח וואטסאפ עם שם המוצר, המידה והצבע שנבחרו.</small></span>
           </label>
         </div>
 

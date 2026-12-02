@@ -21,9 +21,11 @@ export const storeConfig = {
 
   /** Shown in the footer, the contact page and the PWA. */
   contact: {
-    email: 'Nissankadosh1998@gmail.com',
-    phone: '058-566-4040',
-    phoneIntl: '+972585664040',
+    email: 'dailyreminder2626@gmail.com',
+    phone: '04-6040000',
+    phoneIntl: '+97246040000',
+    /** WhatsApp number (digits, with country code) — pre-order requests open a chat with it. */
+    whatsappNumber: '972585664040',
     whatsapp: 'https://wa.me/972585664040',
   },
 

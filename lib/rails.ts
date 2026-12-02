@@ -6,6 +6,9 @@ import type { Product } from './products';
  * "custom" = the pieces the owner ticked in admin → מסילות. Everything is always in the grid below.
  */
 export const RAIL_MAX = 22;
+/** Only shirts and pants hang on the rails. Hoodies, hats, shoes and the rest stay in the catalogue below. */
+export const RAIL_CATEGORIES = ['tees', 'layered-tees', 'tzitzit', 'pants', 'jeans'];
+export const onRail = (slug?: string | null) => !slug || RAIL_CATEGORIES.includes(slug);
 export type RailKey = 'curved' | 'straight';
 export type RailChoice = { mode: 'auto' | 'custom'; ids: string[] };
 export type RailSettings = Record<RailKey, RailChoice>;
@@ -24,7 +27,8 @@ export function readRails(v: unknown): RailSettings {
 }
 
 /** The pieces for one rail, in order, never more than RAIL_MAX. */
-export function railProducts(all: Product[], c: RailChoice): Product[] {
+export function railProducts(every: Product[], c: RailChoice): Product[] {
+  const all = every.filter(p => onRail(p.categorySlug));
   if (c.mode === 'custom' && c.ids.length) {
     const byId = new Map(all.map(p => [p.id, p]));
     const picked = c.ids.map(id => byId.get(id)).filter((p): p is Product => !!p);

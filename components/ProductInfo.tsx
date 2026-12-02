@@ -9,7 +9,6 @@ import { useCart } from '@/lib/cart';
 import { storeConfig } from '@/store.config';
 import { isSoldOut, stockFor } from '@/lib/useProducts';
 import { isLight, swatchFor } from '@/lib/colors';
-import PreorderForm from './PreorderForm';
 
 export type ProductViewSide = 'front' | 'back';
 
@@ -27,7 +26,6 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
   const { t, tr, name, price, description, category, color: colorName } = useI18n();
   const [size, setSize] = useState('');
   const [added, setAdded] = useState(false);
-  const [reserving, setReserving] = useState(false);
   const pre = !!product.preorder;
   const out = isSoldOut(product);
 
@@ -46,6 +44,8 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
   }
 
   const colors = product.colors.filter(Boolean);
+  const preorderLink = `https://wa.me/${storeConfig.contact.whatsappNumber}?text=${encodeURIComponent(
+    `Hi Daily Reminder, I'd like to pre-order: ${name(product)}${size ? `, size ${size}` : ''}${color ? `, colour ${color}` : ''}.`)}`;
 
   return (
     <div className="focus-info">
@@ -116,16 +116,7 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
         ? <p className="focus-low">{t.product.onlyLeft(left, size)}</p> : null; })()}
 
       {pre ? (
-        <>
-          {!reserving && (
-            <button className="focus-cta is-ready is-preorder" onClick={() => setReserving(true)}>{t.product.reserve}</button>
-          )}
-          <AnimatePresence initial={false}>
-            {reserving && (
-              <PreorderForm product={product} size={size} setSize={setSize} color={color} setColor={pickColor} colors={colors} onCancel={() => setReserving(false)} />
-            )}
-          </AnimatePresence>
-        </>
+        <a className="focus-cta is-ready is-preorder" href={preorderLink} target="_blank" rel="noopener noreferrer">{t.product.reserve}</a>
       ) : (
         <button className={`focus-cta ${size ? 'is-ready' : ''} ${added ? 'is-added' : ''} ${out ? 'is-soldout' : ''}`} disabled={!size || added || out} onClick={addToBag}>
           {out ? t.product.soldOut : added ? <><Check size={16} /> {t.product.added}</> : size ? t.product.addToBag(price(product.price)) : t.product.selectSize}

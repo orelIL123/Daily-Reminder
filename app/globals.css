@@ -740,6 +740,7 @@ a.card { display: block; }
 .card .soon-tag { top: 14px; left: 14px; transform: none; }
 .focus-visual .soon-tag { top: 3%; left: 2%; transform: none; }
 .soon-chip { display: inline-block; margin-inline-start: 10px; padding: 3px 9px 2px; border-radius: 999px; background: #16161a; color: #fff; font-size: 9.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; vertical-align: 2px; }
+.focus-cta.is-preorder { display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; }
 .focus-cta.is-preorder { background: linear-gradient(120deg, #16161a, #3a3540 55%, #16161a); background-size: 200% 100%; animation: soon-shine 4s ease-in-out infinite; }
 @keyframes soon-shine { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
 .preorder { width: 100%; overflow: hidden; }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react';
 import { loadSetting, saveSetting } from '@/lib/admin/settings';
 import { supabaseBrowser } from '@/lib/supabase/browser';
-import { DEFAULT_RAILS, RAIL_MAX, readRails, type RailKey, type RailSettings } from '@/lib/rails';
+import { DEFAULT_RAILS, RAIL_MAX, onRail, readRails, type RailKey, type RailSettings } from '@/lib/rails';
 import { storeConfig } from '@/store.config';
 
 type Item = { id: string; name_he: string; name_en: string; front?: string };
@@ -24,8 +24,9 @@ export default function Rails() {
 
   useEffect(() => {
     loadSetting('rails').then(v => { const r = readRails(v); setSaved(r); setRails(r); }).catch(() => setError('הטעינה נכשלה.'));
-    supabaseBrowser().from('products').select('id, name_he, name_en, images:product_images(view, url, color)').eq('status', 'active').order('sort_order')
-      .then(({ data }) => setItems(((data ?? []) as { id: string; name_he: string; name_en: string; images: { view: string; url: string; color: string }[] }[])
+    supabaseBrowser().from('products').select('id, name_he, name_en, images:product_images(view, url, color), category:categories(slug)').eq('status', 'active').order('sort_order')
+      .then(({ data }) => setItems(((data ?? []) as unknown as { id: string; name_he: string; name_en: string; images: { view: string; url: string; color: string }[]; category: { slug: string } | null }[])
+        .filter(p => onRail(p.category?.slug))
         .map(p => ({ id: p.id, name_he: p.name_he, name_en: p.name_en, front: p.images.find(i => i.view === 'front' && !i.color)?.url }))));
   }, []);
 
@@ -67,7 +68,7 @@ export default function Rails() {
   return (
     <>
       <div className="adm-head">
-        <div><h1>מסילות</h1><p>מה תלוי על כל מסילה. עד {RAIL_MAX} בגדים בכל מסילה, כדי שהאתר יישאר מהיר. כל המוצרים תמיד מופיעים בקטלוג שמתחת.</p></div>
+        <div><h1>מסילות</h1><p>מה תלוי על כל מסילה. עד {RAIL_MAX} בגדים בכל מסילה, כדי שהאתר יישאר מהיר. על המסילות תלויות רק חולצות ומכנסיים. כל שאר הפריטים מופיעים בקטלוג שמתחת.</p></div>
         <div className="adm-head-actions">
           {dirty && <button className="adm-btn" onClick={() => setRails(saved!)}>ביטול</button>}
           <button className="adm-btn adm-btn-dark" onClick={save} disabled={!dirty || busy}>{busy ? 'שומרים…' : 'שמירה ופרסום'}</button>
@@ -95,8 +96,8 @@ export default function Rails() {
               {auto ? (
                 <p className="adm-note">
                   {items.length > RAIL_MAX
-                    ? `יש ${items.length} מוצרים פעילים — על המסילה יופיעו ${RAIL_MAX} הראשונים לפי הסדר בלשונית מוצרים. השאר מופיעים רק בקטלוג.`
-                    : `כל ${items.length} המוצרים הפעילים מופיעים על המסילה, לפי הסדר בלשונית מוצרים.`}
+                    ? `יש ${items.length} חולצות ומכנסיים פעילים — על המסילה יופיעו ${RAIL_MAX} הראשונים לפי הסדר בלשונית מוצרים. השאר מופיעים רק בקטלוג.`
+                    : `כל ${items.length} החולצות והמכנסיים מופיעים על המסילה, לפי הסדר בלשונית מוצרים.`}
                 </p>
               ) : (
                 <>

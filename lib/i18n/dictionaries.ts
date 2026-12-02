@@ -59,7 +59,7 @@ const en = {
     color: 'Color', size: 'Size', soldOutSize: (s: string) => `${s} — sold out`,
     selectSize: 'Select a size', addToBag: (price: string) => `Add to bag — ${price}`, added: 'Added',
     onlyLeft: (n: number, s: string) => `Only ${n} left in ${s}`, soldOut: 'Sold out',
-    comingSoon: 'Coming soon', reserve: 'Reserve a pre-order', preorderNote: 'No payment now — we’ll call you when it lands.',
+    comingSoon: 'Coming soon', reserve: 'Pre-order on WhatsApp', preorderNote: 'No payment now — we’ll reply on WhatsApp and let you know when it lands.',
     tapToTurn: 'Tap the piece to see the back', tapToFront: 'Tap to see the front',
   },
   preorder: {

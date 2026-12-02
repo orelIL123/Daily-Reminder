@@ -61,6 +61,20 @@ export async function prepare(file: File): Promise<Prepared> {
   }
   if (x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = width - 1; y1 = height - 1; }
 
+  // a photo that already shows a hanger (a thin hook / neck sticking up from the garment) would end up with two hooks:
+  // skip the thin part and start the garment where it widens
+  {
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const rowWidth = (y: number) => { let n = 0; for (let x = x0; x <= x1; x++) if (data[(y * width + x) * 4 + 3] > ALPHA) n++; return n; };
+    let start = -1;
+    for (let y = y0; y < y0 + bh * 0.25; y++) if (rowWidth(y) > bw * 0.14) { start = y; break; }
+    if (start > y0 + bh * 0.03) {
+      let widest = 0;
+      for (let y = y0; y < start - bh * 0.015; y++) widest = Math.max(widest, rowWidth(y));
+      if (widest < bw * 0.1) y0 = Math.max(y0, Math.round(start - bh * 0.015));
+    }
+  }
+
   // centre of the topmost band = collar / hood top, where the hook goes
   const band = Math.max(6, Math.floor((y1 - y0) * 0.04));
   let bx0 = x1, bx1 = x0;
@@ -113,6 +127,52 @@ export async function rehang(blob: Blob): Promise<Blob> {
   g.imageSmoothingQuality = 'high';
   drawHangerNeck(g, hx, TOP);
   g.drawImage(src, 0, 0);
+  drawHangerHook(g, hx, TOP);
+  return out.convertToBlob({ type: 'image/webp', quality: 0.88 });
+}
+
+/**
+ * Fixes a photo that ended up with two hooks (the original photo already showed a hanger, and a second one was drawn on top).
+ * Returns null when the photo only has one hook. Otherwise: the old hanger is cut away, the garment moves up under a single new hook.
+ */
+export async function fixDoubleHanger(blob: Blob): Promise<Blob | null> {
+  const bmp = await createImageBitmap(blob);
+  const W = bmp.width, H = bmp.height;
+  const src = new OffscreenCanvas(W, H);
+  const s = src.getContext('2d')!;
+  s.drawImage(bmp, 0, 0);
+  bmp.close();
+  const data = s.getImageData(0, 0, W, H).data;
+  const op = (x: number, y: number) => data[(y * W + x) * 4 + 3] > 128;
+  const rowWidth = (y: number) => { let n = 0; for (let x = 0; x < W; x++) if (op(x, y)) n++; return n; };
+
+  let y0 = -1, y1 = 0, wMax = 0;
+  for (let y = 0; y < H; y++) { const n = rowWidth(y); if (n > 0) { if (y0 < 0) y0 = y; y1 = y; if (n > wMax) wMax = n; } }
+  if (y0 < 0) return null;
+  let lx0 = W, lx1 = 0;
+  for (let y = y0; y < y0 + 46; y++) for (let x = 0; x < W; x++) if (op(x, y)) { if (x < lx0) lx0 = x; if (x > lx1) lx1 = x; }
+  const hx = Math.round((lx0 + lx1) / 2);
+
+  // transparent gaps on the hook's centre line: one ring has one big gap (~40px); two hooks have two
+  let first = -1, last = -1;
+  const col = (y: number) => { for (let x = hx - 2; x <= hx + 2; x++) if (op(x, y)) return true; return false; };
+  for (let y = 0; y < Math.min(H, 500); y++) if (col(y)) { if (first < 0) first = y; last = y; }
+  let gap = 0, bigGaps = 0;
+  for (let y = first; y <= last; y++) { if (!col(y)) gap++; else { if (gap >= 25) bigGaps++; gap = 0; } }
+  if (bigGaps < 2) return null;
+
+  const bh = y1 - y0 + 1;
+  let start = -1;
+  for (let y = y0; y < y0 + bh * 0.3; y++) if (rowWidth(y) > wMax * 0.14) { start = y; break; }
+  if (start < 0) return null;
+  const cut = Math.round(start - bh * 0.015);
+  if (cut <= TOP) return null;
+
+  const out = new OffscreenCanvas(W, H);
+  const g = out.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  drawHangerNeck(g, hx, TOP);
+  g.drawImage(src, 0, cut, W, H - cut, 0, TOP, W, H - cut);
   drawHangerHook(g, hx, TOP);
   return out.convertToBlob({ type: 'image/webp', quality: 0.88 });
 }

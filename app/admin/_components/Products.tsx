@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, RefreshCw, Sparkles } from 'lucide-react';
-import { rehang } from '@/lib/admin/compose';
+import { fixDoubleHanger, rehang } from '@/lib/admin/compose';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { LOW_STOCK, PRODUCT_STATUS_LABEL, ils, type Category, type ProductRow, type ProductStatus } from '@/lib/admin/types';
 import ProductForm from './ProductForm';
@@ -58,6 +58,35 @@ export default function Products() {
     load();
   }
 
+  // photos that show two hooks: cut the extra hanger and keep one
+  async function fixDoubles() {
+    if (!window.confirm('לבדוק את כל תמונות המוצרים ולתקן קולב כפול? תמונות תקינות לא ייגעו.')) return;
+    const db = supabaseBrowser();
+    const list = products.flatMap(p => p.images.filter(i => i.url.includes('/storage/v1/object/public/product-images/')).map(i => ({ p, i })));
+    let fixed = 0, failed = 0;
+    for (let n = 0; n < list.length; n++) {
+      const { p, i } = list[n];
+      setHangBusy(`בודקים קולבים… ${n + 1}/${list.length}`);
+      try {
+        const blob = await (await fetch(i.url, { cache: 'no-store' })).blob();
+        const out = await fixDoubleHanger(blob);
+        if (!out) continue;
+        const path = `${p.id}/${i.view}-${Date.now()}-h2.webp`;
+        const up = await db.storage.from('product-images').upload(path, out, { contentType: 'image/webp', cacheControl: '31536000' });
+        if (up.error) throw up.error;
+        const url = db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        const upd = await db.from('product_images').update({ url }).eq('id', i.id);
+        if (upd.error) throw upd.error;
+        const old = i.url.match(/\/product-images\/(.+)$/)?.[1];
+        if (old) await db.storage.from('product-images').remove([old]);
+        fixed++;
+      } catch { failed++; }
+    }
+    setHangBusy('');
+    window.alert(fixed ? `תוקנו ${fixed} תמונות${failed ? `, ${failed} נכשלו` : ''}.` : failed ? `${failed} תמונות נכשלו.` : 'לא נמצא קולב כפול.');
+    load();
+  }
+
   const shown = useMemo(() => products.filter(p => filter === 'all' || p.status === filter), [products, filter]);
 
   return (
@@ -66,6 +95,7 @@ export default function Products() {
         <div><h1>מוצרים</h1><p>{products.filter(p => p.status === 'active').length} פעילים באתר · {products.length} סה״כ</p></div>
         <div className="adm-head-actions">
           <button className="adm-btn" onClick={refreshHangers} disabled={!!hangBusy || loading} title="מצייר מחדש את הקולב על תמונות שהועלו לפני העיצוב החדש"><Sparkles size={15} /> {hangBusy || 'עדכון קולבים'}</button>
+          <button className="adm-btn" onClick={fixDoubles} disabled={!!hangBusy || loading} title="מוצא תמונות עם שני קולבים ומשאיר קולב אחד"><Sparkles size={15} /> תיקון קולב כפול</button>
           <button className="adm-btn" onClick={load} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> רענון</button>
           <button className="adm-btn adm-btn-dark" onClick={() => setEditing('new')}><Plus size={16} /> מוצר חדש</button>
         </div>

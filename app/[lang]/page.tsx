@@ -22,7 +22,7 @@ export default async function Home() {
             logo: `${base}/icons/icon-512.png`, image: new URL(seo.ogImage, base).toString(),
             description: seo.homeDescription || defaultHomeDescription(),
             email: contact.email, telephone: contact.phoneIntl,
-            sameAs: [seo.instagram, seo.tiktok].filter(u => /^https:\/\//.test(u)),
+            sameAs: [contact.instagram, seo.instagram, seo.tiktok].filter(u => /^https:\/\//.test(u)),
           },
           { '@type': 'WebSite', '@id': `${base}/#website`, url: base, name: brand.name, publisher: { '@id': `${base}/#store` } },
         ],

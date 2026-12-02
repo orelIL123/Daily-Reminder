@@ -27,6 +27,10 @@ export const storeConfig = {
     /** WhatsApp number (digits, with country code) — pre-order requests open a chat with it. */
     whatsappNumber: '972585664040',
     whatsapp: 'https://wa.me/972585664040',
+    instagram: 'https://www.instagram.com/dailyrem.co/',
+    instagramHandle: '@dailyrem.co',
+    /** Bit number shown at checkout until the payment provider is connected. */
+    bitPhone: '058-566-4040',
   },
 
   /** "Built by" line at the bottom of the footer; opens WhatsApp with a ready message. null = hidden. */

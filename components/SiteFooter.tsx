@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Mail, Phone } from 'lucide-react';
+import { Instagram, Mail, Phone } from 'lucide-react';
 import NotifyButton from './NotifyButton';
 import { useI18n } from '@/lib/i18n/client';
 import { openCookieSettings } from '@/lib/consent';
@@ -24,6 +24,7 @@ export default function SiteFooter() {
         <span>{t.footer.followUs}</span>
         <a href={`mailto:${contact.email}`}><Mail size={14} strokeWidth={1.5} /> {contact.email}</a>
         <a href={`tel:${contact.phoneIntl}`}><Phone size={14} strokeWidth={1.5} /> {contact.phone}</a>
+        <a className="footer-social" href={contact.instagram} target="_blank" rel="noopener noreferrer"><Instagram size={14} strokeWidth={1.5} /> {contact.instagramHandle}</a>
         <NotifyButton compact />
       </div>
       <nav>

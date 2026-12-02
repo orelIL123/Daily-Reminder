@@ -88,6 +88,15 @@ export default function CheckoutPage() {
       const data = await res.json();
       if (!res.ok) { failure = String(data.code || 'generic'); throw new Error(c.errors[data.code] ?? c.errors.generic); }
       track('order_placed');
+      // for the Bit + WhatsApp step on the next page
+      try {
+        const lines = rows.map(r => `• ${name(r.p!)} — ${color(r.l.color)}, ${r.l.size} × ${r.l.qty}`).join('\n');
+        const total = price(subtotal + shipping);
+        sessionStorage.setItem('dr-order', JSON.stringify({
+          order: data.orderNumber, total,
+          text: `${c.waHello(String(data.orderNumber), total)}\n\n${lines}\n\n${String(customer.name)} · ${String(customer.phone)}\n${String(customer.address)}, ${String(customer.city)}`,
+        }));
+      } catch { /* private mode: the success page falls back to a short message */ }
       window.location.href = data.redirectUrl;
     } catch (err) {
       track('checkout_error', { detail: failure });

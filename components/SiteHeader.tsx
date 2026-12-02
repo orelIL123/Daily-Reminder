@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Instagram, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { useI18n } from '@/lib/i18n/client';
 import { useCategories, useEditorial } from '@/lib/useProducts';
@@ -75,6 +75,7 @@ export default function SiteHeader() {
                 <Link href={href('/') + '#editorial'} onClick={() => setMenu(false)}>{[editorial.eyebrow, editorial.title].filter(Boolean).join(' — ')}</Link>
                 <a href={`mailto:${storeConfig.contact.email}`}>{storeConfig.contact.email}</a>
                 <a href={`tel:${storeConfig.contact.phoneIntl}`}>{storeConfig.contact.phone}</a>
+                <a className="menu-social" href={storeConfig.contact.instagram} target="_blank" rel="noopener noreferrer"><Instagram size={16} strokeWidth={1.6} /> {storeConfig.contact.instagramHandle}</a>
               </footer>
             </motion.aside>
           </motion.div>

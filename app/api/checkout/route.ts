@@ -89,6 +89,11 @@ export async function POST(req: Request) {
     console.error('[checkout] linking order to account failed:', (e as Error).message);
   }
 
+  // paying by Bit takes a while: hold the stock for 12 hours instead of 30 minutes
+  if (!process.env.PAYMENT_PROVIDER || ['manual', 'demo'].includes(process.env.PAYMENT_PROVIDER)) {
+    await db.from('orders').update({ reserved_until: new Date(Date.now() + 12 * 3600 * 1000).toISOString() }).eq('id', order.order_id).eq('status', 'pending_payment');
+  }
+
   try {
     const session = await createPaymentSession({
       orderId: order.order_id, orderNumber: order.order_number, total: Number(order.total), currency: order.currency,

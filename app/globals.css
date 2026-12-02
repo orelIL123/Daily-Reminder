@@ -742,9 +742,9 @@ a.card { display: block; }
 @keyframes soon-dot { 0% { box-shadow: 0 0 0 0 rgba(226, 160, 42, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(226, 160, 42, 0); } }
 @media (prefers-reduced-motion: reduce) { .soon-tag::before { animation: none; } }
 html.a11y-contrast .soon-tag { background: #000; border-color: #fff; }
-.g3d .soon-tag { top: 16%; }
-.fr-item .soon-tag { top: 14%; font-size: 8.5px; padding: 5px 9px 5px 8px; gap: 6px; letter-spacing: .13em; }
-.card .soon-tag { top: 14px; left: 14px; transform: none; }
+.g3d .soon-tag { top: 100%; margin-top: 2px; }
+.fr-item .soon-tag { top: auto; bottom: -6px; font-size: 8.5px; padding: 5px 9px 5px 8px; gap: 6px; letter-spacing: .13em; }
+.card .soon-tag { top: auto; bottom: 12px; }
 .focus-visual .soon-tag { top: 3%; left: 2%; transform: none; }
 .soon-chip { display: inline-block; margin-inline-start: 10px; padding: 3px 9px 2px; border-radius: 999px; background: #16161a; color: #fff; font-size: 9.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; vertical-align: 2px; }
 .focus-cta.is-preorder { display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; }
@@ -875,3 +875,19 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 
 /* small credit under the closing line */
 .about-credit { display: block; margin-top: 18px; font-size: 10.5px; letter-spacing: .32em; text-transform: uppercase; color: var(--sub); }
+
+/* ---------- manual payment (WhatsApp + Bit) ---------- */
+.success-manual { display: grid; gap: 14px; width: min(440px, 100%); margin: 22px auto 6px; text-align: start; }
+.pay-step { display: grid; gap: 8px; padding: 16px 18px; border: 1px solid rgba(0,0,0,.1); border-radius: 14px; background: #fff; }
+.pay-step b { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #777; font-weight: 600; }
+.pay-step p { margin: 0; font-size: 15px; line-height: 1.5; }
+.pay-amount { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+.pay-bit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pay-bit code { font: inherit; font-weight: 600; direction: ltr; padding: 6px 10px; border-radius: 8px; background: #f3f2ef; }
+.pay-copy { border: 1px solid rgba(0,0,0,.15); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.pay-copy:hover { background: #f3f2ef; }
+.pay-wa { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; border-radius: 999px; background: #1f9d55; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+.pay-wa:hover { background: #188546; }
+.pay-hold { font-size: 12.5px; color: #777; text-align: center; margin: 0; }
+.footer-social { display: inline-flex; align-items: center; gap: 6px; }
+.menu-panel footer a.menu-social { display: inline-flex; align-items: center; gap: 8px; }

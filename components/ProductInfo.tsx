@@ -53,8 +53,8 @@ export default function ProductInfo({ product, view, setView, color, setColor, o
   return (
     <div className="focus-info">
       {category(product) && <p className="focus-cat">{category(product)}</p>}
-      {pre && <p className="soon-line"><i aria-hidden="true" />{t.product.comingSoon}</p>}
       <Heading className="focus-title">{name(product)}</Heading>
+      {pre && <p className="soon-line"><i aria-hidden="true" />{t.product.comingSoon}</p>}
       <p className="focus-price">
         {product.compareAtPrice && product.compareAtPrice > product.price && <s>{price(product.compareAtPrice)}</s>}
         {price(product.price)}

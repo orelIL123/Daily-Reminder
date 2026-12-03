@@ -586,7 +586,7 @@ img { display: block; max-width: 100%; }
 @media (min-width: 900px) {
   .focus-card { width: min(980px, 100%); grid-template-columns: 1fr 1fr; }
   .focus-info { justify-items: start; padding: 30px 32px 28px; }
-  /* the heading block stays centred: category, coming soon, name, price */
+  /* the heading block stays centred: category, name, coming soon, price */
   .focus-info .focus-cat, .focus-info .soon-line, .focus-info .focus-title, .focus-info .focus-price { justify-self: center; text-align: center; }
   .focus-note { justify-self: center; }
 }
@@ -741,7 +741,7 @@ a.card { display: block; }
 @media (prefers-reduced-motion: reduce) { .soon-line i { animation: none; } }
 html.a11y-contrast .soon-line { color: #000 !important; }
 .showcase-caption-inner p.soon-line { margin: 0 0 6px; font-size: 10px; font-weight: 500; letter-spacing: .22em; color: #8a6a2e; }
-.focus-info .soon-line { margin: -6px 0 -6px; }
+.focus-info .soon-line { margin: 0 0 8px; }
 .focus-cta.is-preorder { display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; }
 .focus-cta.is-preorder { background: linear-gradient(120deg, #16161a, #3a3540 55%, #16161a); background-size: 200% 100%; animation: soon-shine 4s ease-in-out infinite; }
 @keyframes soon-shine { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }

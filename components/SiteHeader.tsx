@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Instagram, Menu, ShoppingBag, X } from 'lucide-react';
+import NotifyBell from './NotifyBell';
 import { useCart } from '@/lib/cart';
 import { useI18n } from '@/lib/i18n/client';
 import { useCategories, useEditorial } from '@/lib/useProducts';
@@ -49,6 +50,7 @@ export default function SiteHeader() {
         </div>
         <Link href={href('/')} className="brand" aria-label={t.nav.home}>{storeConfig.brand.name}{storeConfig.brand.accentDot && <span>.</span>}</Link>
         <div className="header-actions">
+          <NotifyBell />
           <button aria-label={t.nav.bag(cart.count)} className="bag-btn" onClick={cart.open}>
             <ShoppingBag size={18} strokeWidth={1.5} />
             {cart.count > 0 && <span className="bag-count">{cart.count}</span>}

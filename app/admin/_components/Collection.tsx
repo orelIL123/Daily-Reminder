@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Plus, X } from 'lucide-react';
+import { Check, ImagePlus, Plus, RotateCcw, X } from 'lucide-react';
+import { supabaseBrowser } from '@/lib/supabase/browser';
 import { loadSetting, saveSetting } from '@/lib/admin/settings';
-import { DEFAULT_EDITORIAL, EDITORIAL_FONTS, fontFor, readEditorial, type Editorial, type FontChoice } from '@/lib/editorial';
+import { DEFAULT_EDITORIAL, EDITORIAL_FONTS, TILE_LABELS, fontFor, readEditorial, type Editorial, type EditorialTile, type FontChoice } from '@/lib/editorial';
 import { storeConfig } from '@/store.config';
 import { readTheme, themeVars, type Theme } from '@/lib/theme';
 
@@ -37,7 +38,29 @@ export default function Collection() {
   }
 
   const tf = fontFor(e.titleFont), bf = fontFor(e.textFont);
-  const tile = storeConfig.editorial.tiles[0];
+  const tile = e.tiles.find(x => x.kind === 'image') ?? storeConfig.editorial.tiles[0];
+  const [uploading, setUploading] = useState(-1);
+  const setTile = (i: number, patch: Partial<EditorialTile>) => set('tiles', e.tiles.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+
+  async function upload(i: number, file: File) {
+    setError(''); setMsg('');
+    const video = file.type.startsWith('video/');
+    if (!video && !file.type.startsWith('image/')) return setError('אפשר להעלות תמונה או סרטון בלבד.');
+    if (video && file.size > 50 * 1024 * 1024) return setError('הסרטון גדול מ־50MB. כדאי לכווץ אותו (למשל ב־HandBrake) ולנסות שוב.');
+    setUploading(i);
+    try {
+      const body: Blob = video ? file : await toWebp(file);
+      const ext = video ? (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') : 'webp';
+      const path = `editorial/${i + 1}-${Date.now()}.${ext}`;
+      const db = supabaseBrowser();
+      const up = await db.storage.from('site-media').upload(path, body, { contentType: video ? file.type || 'video/mp4' : 'image/webp', cacheControl: '31536000' });
+      if (up.error) throw up.error;
+      const src = db.storage.from('site-media').getPublicUrl(path).data.publicUrl;
+      setTile(i, { src, kind: video ? 'video' : 'image', focus: '50% 50%' });
+      setMsg('הועלה — לחצו "שמירה ופרסום" כדי שיופיע באתר.');
+    } catch { setError('ההעלאה נכשלה. נסו שוב.'); }
+    setUploading(-1);
+  }
 
   return (
     <>
@@ -77,7 +100,30 @@ export default function Collection() {
               </>
             )}
           </div>
-          <p className="adm-note">משאירים שדה ריק כדי להסתיר אותו. התמונות של הסקשן קבועות כרגע.</p>
+          <p className="adm-note">משאירים שדה ריק כדי להסתיר אותו.</p>
+
+          <h3 className="adm-h3">תמונות וסרטון</h3>
+          <p className="adm-note">5 המקומות בסקשן: שתי תמונות גדולות ושלוש קטנות. בכל מקום אפשר לשים תמונה או סרטון (עד 50MB, MP4 עדיף). סרטון מתנגן אוטומטית, בלי קול ובלולאה.</p>
+          <div className="adm-ed-media">
+            {e.tiles.map((x, i) => (
+              <div key={i} className="adm-ed-slot">
+                <div className={`adm-ed-thumb ${i < 2 ? 'is-tall' : ''}`}>
+                  {x.kind === 'video' ? <video src={x.src} muted loop autoPlay playsInline /> : <img src={x.src} alt="" />}
+                  {uploading === i && <span className="adm-ed-busy">מעלים…</span>}
+                </div>
+                <b>{TILE_LABELS[i]}{x.kind === 'video' && ' · סרטון'}</b>
+                <label className="adm-btn adm-ed-pick">
+                  <ImagePlus size={14} /> החלפה
+                  <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden disabled={uploading >= 0}
+                    onChange={ev => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) upload(i, f); }} />
+                </label>
+                {x.src !== DEFAULT_EDITORIAL.tiles[i]?.src && (
+                  <button className="adm-btn" onClick={() => setTile(i, DEFAULT_EDITORIAL.tiles[i])}><RotateCcw size={13} /> המקורית</button>
+                )}
+                <input dir="ltr" value={x.alt} maxLength={160} onChange={ev => setTile(i, { alt: ev.target.value })} placeholder="תיאור קצר (לנגישות ולגוגל)" />
+              </div>
+            ))}
+          </div>
 
           <h3 className="adm-h3">השורה בתחתית עמוד הבית</h3>
           <div className="adm-form">
@@ -110,4 +156,15 @@ function FontSelect({ value, onChange }: { value: FontChoice; onChange: (v: Font
       </optgroup>
     </select>
   );
+}
+
+/** Photos are stored as WebP, at most 2000px on the long side. */
+async function toWebp(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/webp', 0.86));
 }

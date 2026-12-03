@@ -19,6 +19,7 @@ import Preorders from './_components/Preorders';
 import Collection from './_components/Collection';
 import AccessibilityReports from './_components/AccessibilityReports';
 import Rails from './_components/Rails';
+import OrderAlerts from './_components/OrderAlerts';
 import './admin.css';
 
 type Tab = 'analytics' | 'orders' | 'preorders' | 'products' | 'categories' | 'rails' | 'inventory' | 'collection' | 'accessibility' | 'notifications' | 'design' | 'seo';
@@ -78,7 +79,7 @@ export default function AdminPage() {
   return (
     <div className="adm">
       <aside className="adm-side">
-        <div className="adm-brand">{storeConfig.brand.name}<span>ניהול</span></div>
+        <div className="adm-brand">{storeConfig.brand.name}<span>ניהול</span><OrderAlerts bell /></div>
         <nav>
           {TABS.map(({ id, label, icon: Icon }) => (
             <button key={id} className={tab === id ? 'is-on' : ''} onClick={() => go(id)}><Icon size={17} /> {label}</button>

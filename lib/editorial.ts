@@ -3,7 +3,7 @@ import { BODY_FONTS, DISPLAY_FONTS } from './theme';
 
 /*
  * The "behind the collection" section under the straight rail. The owner edits it in the admin → עיצוב;
- * saved in store_settings ("editorial"). The photos stay in store.config.
+ * saved in store_settings ("editorial"). The photos / video can be replaced there too (bucket site-media).
  */
 export type FontChoice = '' | `d:${keyof typeof DISPLAY_FONTS}` | `b:${keyof typeof BODY_FONTS}`;
 export type Editorial = {
@@ -19,7 +19,14 @@ export type Editorial = {
   about: string;
   /** A small credit under it, e.g. "Design by NK". Empty = hidden. */
   credit: string;
+  /** The 5 pictures of the section: two big ones, then three small ones. A slot can hold a video. */
+  tiles: EditorialTile[];
 };
+export type EditorialTile = { src: string; alt: string; focus: string; kind: 'image' | 'video' };
+export const TILE_COUNT = 5;
+export const TILE_LABELS = ['תמונה גדולה ראשונה', 'תמונה גדולה שנייה', 'פרט 1', 'פרט 2', 'פרט 3'];
+const DEFAULT_TILES: EditorialTile[] = storeConfig.editorial.tiles.slice(0, TILE_COUNT).map(t => ({ src: t.src, alt: t.alt, focus: t.focus, kind: 'image' as const }));
+export const isVideo = (src: string) => /\.(mp4|webm|mov)(\?|$)/i.test(src);
 
 export const DEFAULT_EDITORIAL: Editorial = {
   eyebrow: storeConfig.editorial.eyebrow,
@@ -30,6 +37,7 @@ export const DEFAULT_EDITORIAL: Editorial = {
   textFont: '',
   about: storeConfig.brand.footerNote.en,
   credit: 'Design by NK',
+  tiles: DEFAULT_TILES,
 };
 
 /** Every font the section can use: the site's display fonts and body fonts. */
@@ -57,5 +65,15 @@ export function readEditorial(v: unknown): Editorial {
     textFont: font(e.textFont),
     about: str(e.about, 300, DEFAULT_EDITORIAL.about),
     credit: str(e.credit, 80, DEFAULT_EDITORIAL.credit),
+    tiles: DEFAULT_TILES.map((d, i) => {
+      const t = (Array.isArray(e.tiles) ? e.tiles[i] : null) as Record<string, unknown> | null;
+      const src = t && typeof t.src === 'string' && /^(https:\/\/|\/)/.test(t.src) ? t.src.slice(0, 500) : d.src;
+      return {
+        src,
+        alt: t && typeof t.alt === 'string' ? t.alt.slice(0, 160) : src === d.src ? d.alt : '',
+        focus: t && typeof t.focus === 'string' && /^\d{1,3}% \d{1,3}%$/.test(t.focus) ? t.focus : d.focus,
+        kind: isVideo(src) || (t?.kind === 'video') ? 'video' : 'image',
+      };
+    }),
   };
 }

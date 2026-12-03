@@ -8,7 +8,7 @@ import { enablePush, isIOS, isStandalone, pushState } from '@/lib/push';
 const KEY = 'dr-admin-order-alerts';
 
 /** Turns on a push notification on THIS device for every new order. */
-export default function OrderAlerts({ compact = false }: { compact?: boolean }) {
+export default function OrderAlerts({ compact = false, bell = false }: { compact?: boolean; bell?: boolean }) {
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -34,6 +34,16 @@ export default function OrderAlerts({ compact = false }: { compact?: boolean }) 
     setBusy(false);
   }
 
+  if (bell) {
+    return (
+      <button className={`adm-bell ${on ? 'is-on' : 'is-pending'}`} onClick={() => (on ? setMsg('התראות על הזמנות פעילות במכשיר הזה') : needsInstall ? setMsg('באייפון: הוסיפו את הניהול למסך הבית ופתחו משם') : turnOn())}
+        disabled={busy} title={on ? 'התראות על הזמנות פעילות' : 'הפעלת התראות על הזמנות'} aria-label={on ? 'התראות על הזמנות פעילות' : 'הפעלת התראות על הזמנות'}>
+        {on ? <BellRing size={17} /> : <BellPlus size={17} />}
+        {on ? <span className="adm-bell-tick">✓</span> : <span className="adm-bell-dot" />}
+        {msg && <span className="adm-bell-tip" role="status" onAnimationEnd={() => setMsg('')}>{msg}</span>}
+      </button>
+    );
+  }
   if (needsInstall && !on) {
     return <p className="adm-note" style={{ margin: 0 }}>📱 באייפון: פתחו את עמוד הניהול ב־Safari, לחצו על כפתור השיתוף ← "הוספה למסך הבית", פתחו מהאייקון החדש — ואז הפעילו כאן התראות על הזמנות.</p>;
   }

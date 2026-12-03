@@ -5,7 +5,7 @@ import type { Product } from './products';
  * however big the catalogue grows. "auto" = the first pieces in the catalogue order (admin → מוצרים);
  * "custom" = the pieces the owner ticked in admin → מסילות. Everything is always in the grid below.
  */
-export const RAIL_MAX = 22;
+export const RAIL_MAX = 26;
 /** Only shirts (all kinds), hoodies and pants hang on the rails. Hoodies, hats, shoes and the rest stay in the catalogue below. */
 export const RAIL_CATEGORIES = ['tees', 'layered-tees', 'tzitzit', 'hoodies', 'sweatshirts', 'pants', 'jeans'];
 export const onRail = (slug?: string | null) => !slug || RAIL_CATEGORIES.includes(slug);

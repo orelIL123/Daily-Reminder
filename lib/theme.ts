@@ -36,6 +36,16 @@ export const DISPLAY_FONTS = {
   'space-grotesk': { name: 'Space Grotesk', stack: sans('Space Grotesk Variable'), italic: false, note: 'טכנולוגי ואופנתי' },
   'league-spartan': { name: 'League Spartan', stack: sans('League Spartan Variable'), italic: false, note: 'גאומטרי ועבה' },
   'tenor': { name: 'Tenor Sans', stack: sans('Tenor Sans'), italic: false, note: 'בוטיק, עדין' },
+  'lora': { name: 'Lora', stack: serif('Lora Variable'), italic: true, note: 'סריף רך וקלאסי' },
+  'eb-garamond': { name: 'EB Garamond', stack: serif('EB Garamond Variable'), italic: true, note: 'גרמונד ספרותי' },
+  'libre-caslon': { name: 'Libre Caslon', stack: serif('Libre Caslon Text'), italic: true, note: 'קסלון אנגלי ותיק' },
+  'rozha': { name: 'Rozha One', stack: serif('Rozha One'), italic: false, note: 'דידונה עבה ומגזינית' },
+  'alfa-slab': { name: 'Alfa Slab One', stack: serif('Alfa Slab One'), italic: false, note: 'סלאב כבד, וינטג׳' },
+  'righteous': { name: 'Righteous', stack: sans('Righteous'), italic: false, note: 'רטרו שנות ה־70' },
+  'poiret': { name: 'Poiret One', stack: sans('Poiret One'), italic: false, note: 'ארט־דקו דק' },
+  'limelight': { name: 'Limelight', stack: serif('Limelight'), italic: false, note: 'הוליווד ישנה' },
+  'teko': { name: 'Teko', stack: sans('Teko Variable'), italic: false, note: 'ספורטיבי וצר' },
+  'bricolage': { name: 'Bricolage Grotesque', stack: sans('Bricolage Grotesque Variable'), italic: false, note: 'גרוטסק עכשווי עם אופי' },
 } satisfies Record<string, Font>;
 
 /** Everything else: menus, prices, buttons, text. */
@@ -61,6 +71,11 @@ export const BODY_FONTS = {
   'lexend': { name: 'Lexend', stack: sans('Lexend Variable'), italic: false, note: 'קריאות מקסימלית' },
   'space-grotesk': { name: 'Space Grotesk', stack: sans('Space Grotesk Variable'), italic: false, note: 'טכנולוגי ואופנתי' },
   'tenor': { name: 'Tenor Sans', stack: sans('Tenor Sans'), italic: false, note: 'בוטיק, עדין' },
+  'roboto': { name: 'Roboto', stack: sans('Roboto Variable'), italic: true, note: 'ניטרלי ומוכר' },
+  'mulish': { name: 'Mulish', stack: sans('Mulish Variable'), italic: true, note: 'מינימליסטי ונקי' },
+  'rubik': { name: 'Rubik', stack: sans('Rubik Variable'), italic: true, note: 'עגלגל, תומך גם בעברית' },
+  'ibm-plex': { name: 'IBM Plex Sans', stack: sans('IBM Plex Sans'), italic: true, note: 'הנדסי ומדויק' },
+  'quicksand': { name: 'Quicksand', stack: sans('Quicksand Variable'), italic: false, note: 'עגול וקליל' },
 } satisfies Record<string, Font>;
 
 export type DisplayFontId = keyof typeof DISPLAY_FONTS;

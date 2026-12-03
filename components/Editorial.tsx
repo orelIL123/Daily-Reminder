@@ -1,20 +1,19 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { storeConfig } from '@/store.config';
 import { useI18n } from '@/lib/i18n/client';
 import { useEditorial } from '@/lib/useProducts';
-import { fontFor } from '@/lib/editorial';
+import { fontFor, type EditorialTile } from '@/lib/editorial';
 
 /*
  * "Behind the collection" — the mood board and packaging shots, laid out like pages pinned to a studio wall.
- * Content lives in storeConfig.editorial.
+ * Text and pictures (or a video) are edited in the admin → קולקציה.
  */
 export default function Editorial() {
   const copy = useEditorial();
   const { t } = useI18n();
   const reduce = useReducedMotion();
-  const [main, second, ...details] = storeConfig.editorial.tiles;
+  const [main, second, ...details] = copy.tiles;
   const tf = fontFor(copy.titleFont), bf = fontFor(copy.textFont);
   const titleStyle = tf ? { fontFamily: tf.stack, fontStyle: tf.italic ? 'italic' : 'normal' } : undefined;
   const textStyle = bf ? { fontFamily: bf.stack } : undefined;
@@ -38,22 +37,29 @@ export default function Editorial() {
       <div className="editorial-board">
         {main && (
           <motion.figure className="ed-tile ed-main" {...rise(0)}>
-            <img src={main.src} alt={main.alt} loading="lazy" style={{ objectPosition: main.focus }} />
+            <Media t={main} />
           </motion.figure>
         )}
         {second && (
           <motion.figure className="ed-tile ed-second" {...rise(1)}>
-            <img src={second.src} alt={second.alt} loading="lazy" style={{ objectPosition: second.focus }} />
+            <Media t={second} />
           </motion.figure>
         )}
         <div className="ed-details">
           {details.map((d, i) => (
-            <motion.figure key={d.src} className="ed-tile ed-detail" {...rise(i + 2)}>
-              <img src={d.src} alt={d.alt} loading="lazy" style={{ objectPosition: d.focus }} />
+            <motion.figure key={`${i}-${d.src}`} className="ed-tile ed-detail" {...rise(i + 2)}>
+              <Media t={d} />
             </motion.figure>
           ))}
         </div>
       </div>
     </section>
   );
+}
+
+function Media({ t }: { t: EditorialTile }) {
+  if (t.kind === 'video') {
+    return <video src={t.src} autoPlay muted loop playsInline preload="metadata" aria-label={t.alt || undefined} style={{ objectPosition: t.focus }} />;
+  }
+  return <img src={t.src} alt={t.alt} loading="lazy" style={{ objectPosition: t.focus }} />;
 }

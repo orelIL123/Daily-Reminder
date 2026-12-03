@@ -32,7 +32,7 @@ export default function ProductCard({ product: p, onOpen }: { product: Product; 
         <strong>{name(p)}</strong>
         <span>{soldOut ? <s>{price(p.price)}</s> : price(p.price)}</span>
       </div>
-      <small>{p.preorder && <span className="soon-text">{t.product.comingSoon}</span>}{t.collection.colors(p.colors.length)}</small>
+      <small>{t.collection.colors(p.colors.length)}</small>
     </Link>
   );
 }

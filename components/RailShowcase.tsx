@@ -62,8 +62,9 @@ export default function RailShowcase({ products, onOpen, hiddenId }: { products:
           {current && (
             <motion.div key={current.id} className="showcase-caption-inner"
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
+              {current.preorder && <p className="soon-line"><i aria-hidden="true" />{t.product.comingSoon}</p>}
               <h3>{name(current)}</h3>
-              <p>{current.preorder && <span className="soon-chip is-before">{t.product.comingSoon}</span>}{price(current.price)}</p>
+              <p>{price(current.price)}</p>
             </motion.div>
           )}
         </AnimatePresence>

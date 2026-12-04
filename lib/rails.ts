@@ -26,6 +26,16 @@ export function readRails(v: unknown): RailSettings {
   return { curved: choice(r.curved), straight: choice(r.straight) };
 }
 
+/** Shuffle a list of ids. Same items, a new order; unchanged if there is only one. */
+export function shuffleIds(ids: string[], rnd: () => number = Math.random): string[] {
+  const a = [...ids];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 /** The pieces for one rail, in order, never more than RAIL_MAX. */
 export function railProducts(every: Product[], c: RailChoice): Product[] {
   const all = every.filter(p => onRail(p.categorySlug));

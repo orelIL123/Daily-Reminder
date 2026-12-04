@@ -26,6 +26,10 @@
 .adm-head h1 { margin: 0; font-size: 26px; font-weight: 700; }
 .adm-head p { margin: 4px 0 0; color: var(--a-sub); font-size: 14px; }
 .adm-head-actions { display: flex; gap: 8px; }
+@media (max-width: 700px) {
+  .adm-head { flex-direction: column; align-items: stretch; }
+  .adm-head-actions { justify-content: flex-end; }
+}
 
 .adm-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--a-line); background: #fff; color: var(--a-ink); font-size: 14px; font-weight: 500; transition: background .15s, border-color .15s; }
 .adm-btn:hover { border-color: #cfccd8; }
@@ -412,10 +416,11 @@
 .adm-rail > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .adm-rail-count { padding: 4px 12px; border-radius: 999px; background: var(--a-soft); font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
 .adm-rail-count.is-full { background: #16161a; color: #fff; }
+.adm-rail-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .adm-rail-order { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .adm-rail-order li { display: grid; grid-template-columns: 26px 40px 1fr auto auto auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #faf9fc; }
 .adm-rail-order img { width: 40px; height: 48px; object-fit: contain; }
-.adm-rail-order .adm-icon { width: 28px; height: 28px; }
+.adm-rail-order .adm-icon { width: 36px; height: 36px; }
 .adm-rail-order .adm-icon:disabled { opacity: .3; }
 .adm-rail-n { color: var(--a-sub); font-size: 12.5px; text-align: center; }
 .adm-rail-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }

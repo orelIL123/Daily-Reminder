@@ -1,9 +1,21 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { LEGAL, LEGAL_ORDER } from '@/lib/legal';
+import { LEGAL, LEGAL_ORDER, type LegalBlock, type LegalRun } from '@/lib/legal';
 import AccessibilityForm from '@/components/legal/AccessibilityForm';
 import CookieSettingsLink from '@/components/legal/CookieSettingsLink';
 import { storeConfig } from '@/store.config';
+
+
+function isLink(part: LegalRun): part is { href: string; label: string } {
+  return typeof part === 'object' && 'href' in part;
+}
+
+function RichText({ value }: { value: LegalBlock }) {
+  if (typeof value === 'string') return value;
+  return value.map((part, i) => isLink(part)
+    ? <a key={i} href={part.href} target="_blank" rel="noopener noreferrer">{part.label}</a>
+    : <span key={i}>{part}</span>);
+}
 
 export function generateStaticParams() {
   return Object.keys(LEGAL).map(page => ({ page }));
@@ -31,7 +43,7 @@ export default async function LegalPage({ params }: { params: Promise<{ page: st
         {doc.sections.map((s, i) => (
           <section key={i}>
             {s.h && <h2>{s.h}</h2>}
-            {s.p?.map((p, j) => <p key={j}>{p}</p>)}
+            {s.p?.map((p, j) => <p key={j}><RichText value={p} /></p>)}
             {s.list && <ul>{s.list.map((li, j) => <li key={j}>{li}</li>)}</ul>}
           </section>
         ))}

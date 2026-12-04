@@ -15,7 +15,10 @@ import { storeConfig } from '@/store.config';
  *    Israeli Standard 5568 (WCAG 2.0 AA).
  * This is a solid template, not legal advice — have a lawyer review it before relying on it.
  */
-export type LegalSection = { h?: string; p?: string[]; list?: string[] };
+export type LegalLink = { href: string; label: string };
+export type LegalRun = string | LegalLink;
+export type LegalBlock = string | LegalRun[];
+export type LegalSection = { h?: string; p?: LegalBlock[]; list?: string[] };
 export type LegalPage = { title: string; updated: string; intro?: string; sections: LegalSection[]; form?: 'accessibility' };
 
 const { contact, commerce, legal, brand } = storeConfig;
@@ -93,7 +96,14 @@ export const LEGAL: Record<string, LegalPage> = {
         'בביטול שאינו בשל פגם ייגבו דמי ביטול בשיעור 5% ממחיר העסקה או ₪100 — הנמוך מביניהם. דמי המשלוח המקוריים יוחזרו רק אם ההזמנה כולה בוטלה לפני שנשלחה.',
         'פריט פגום, שונה מההזמנה או שאיחר — ללא דמי ביטול, ואנחנו נאסוף אותו על חשבוננו.',
       ] },
-      { h: 'החלפה', p: ['רוצים מידה או צבע אחרים? פנו אלינו בתוך 14 ימים מקבלת הפריט. נחליף בהתאם למלאי; משלוח ההחלפה הראשון — עלינו.'] },
+      { h: 'החלפה', p: [
+        'רוצים מידה או צבע אחרים? פנו אלינו בתוך 14 ימים מקבלת הפריט. נחליף בהתאם למלאי.',
+        [
+          'מדיניות הביטולים וההחזרות כפופה לחוק הגנת הצרכן, התשמ״ב-1981, ול',
+          { href: 'https://www.nevo.co.il/law_html/law00/84257.htm', label: 'תקנות הגנת הצרכן (ביטול עסקה), תשע״א-2010' },
+          '.',
+        ],
+      ] },
       { h: 'הזמנה מוקדמת', p: ['שריון של מוצר "Coming soon" אינו כרוך בתשלום, ולכן אין מה לבטל — מספיק לכתוב לנו שאינכם מעוניינים יותר.'] },
       { h: 'יצירת קשר', p: [contactLine] },
     ],
